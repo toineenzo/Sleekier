@@ -13,5 +13,7 @@ define( 'YOURLS_COOKIEKEY', 'test-only-cookie-key' );
 define( 'YOURLS_URL_CONVERT', 36 );
 define( 'YOURLS_FLOOD_DELAY_SECONDS', 0 );
 define( 'YOURLS_NO_HASH_PASSWORD', true );
+// When api.yourls.org is down, every admin page waits for it
+define( 'YOURLS_NO_VERSION_CHECK', true );
 $yourls_user_passwords = [ 'admin' => 'admin' ];
 $yourls_reserved_URL   = [];

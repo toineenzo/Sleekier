@@ -83,10 +83,18 @@ These are in `user/config.php`:
 
 Choose a captcha, create keys for your domain at that service, and enter both:
 
+- [Cap](https://trycap.dev/guide/). Open source and on your own server, so also enter the address of that server. Browsers
+  load the script of the widget from jsDelivr.
 - [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/get-started/)
 - [hCaptcha](https://docs.hcaptcha.com/)
 - [Google reCAPTCHA v3](https://developers.google.com/recaptcha/docs/v3). Keys for v2 don't work.
 
-As long as a key is missing or wrong, nobody can shorten links on the homepage. The admin and API are not affected.
+Then choose where to use it:
 
-These services process data of your visitors, so mention the one you use in your privacy statement.
+- **On the homepage.** As long as a key is missing or wrong, nobody can shorten links there.
+- **On the login page.** The captcha only counts after someone passed it once on the login page, so log out and log in again
+  after you turn it on or change the keys. Until then the settings page shows a message, and wrong keys can't lock you out.
+
+The API never asks for the captcha. That also means someone can still try passwords there, so keep using a strong one.
+
+Cloudflare, hCaptcha and Google process data of your visitors, so mention the one you use in your privacy statement.

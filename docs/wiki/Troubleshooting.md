@@ -30,8 +30,10 @@ By default YOURLS only allows lowercase letters and numbers. For capitals too, s
 
 ### "The spam check did not succeed"
 
-Check that both keys belong to the chosen captcha and to your domain. Your server must also be able to reach the captcha
-service. For Google you need v3 keys.
+Check that both keys belong to the chosen captcha and to your domain. Your server must also be able to reach the captcha service.
+For Google you need v3 keys. For Cap, enter the address of the server without the site key.
+
+Does it stop you on the login page? See *I can't get into the admin anymore*.
 
 ### An image can't be uploaded
 
@@ -49,3 +51,6 @@ It is one of the **Footer links**. Remove that line if you don't want it.
 ### I can't get into the admin anymore
 
 Rename the folder `user/plugins/sleekier`. YOURLS then runs without it.
+
+Is it because of the captcha, for example because your Cap server is down? Log in, give the folder its old name, activate
+Sleekier again and turn off the captcha on the login page before you log out.

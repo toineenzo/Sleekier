@@ -5,6 +5,8 @@ Numbers like #35 refer to issues and pull requests of the original
 
 ## Unreleased
 
+- [Cap](https://trycap.dev) as a captcha, on your own server.
+- The captcha can also protect the login page. It counts after you logged in with it once, so wrong keys can't lock you out.
 - The logout button at the bottom of the menu also looks right with AuthMgrPlus.
 - The author link on the Plugins page goes to https://toine.click.
 

@@ -15,3 +15,5 @@ Only the newest version gets fixes. Problems in YOURLS itself belong [there](htt
 - Uploaded images go to `user/sleekier/`. Only PNG, JPG, GIF, WebP and ICO are accepted. SVG is not, because it can contain
   scripts.
 - The captcha secret is stored in the YOURLS database, unencrypted like all YOURLS options.
+- The captcha on the login page only counts after someone passed it there once, so wrong keys can't lock out the owner. The API
+  has no captcha.

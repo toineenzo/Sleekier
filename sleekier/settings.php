@@ -105,14 +105,18 @@ function sleekier_fields(): array {
             'footer_links'   => [ 'type' => 'links', 'label' => sleekier__( 'Footer links' ), 'default' => 'Admin | /admin/', 'help' => sleekier__( 'One per line: Label | address' ) ],
         ],
         'Spam protection' => [
-            'captcha'          => [ 'type' => 'choice', 'label' => sleekier__( 'Captcha on the homepage' ), 'default' => 'none', 'choices' => [
+            'captcha'          => [ 'type' => 'choice', 'label' => sleekier__( 'Captcha' ), 'default' => 'none', 'choices' => [
                 'none'      => sleekier__( 'None' ),
+                'cap'       => 'Cap',
                 'turnstile' => 'Cloudflare Turnstile',
                 'hcaptcha'  => 'hCaptcha',
                 'recaptcha' => 'Google reCAPTCHA v3',
             ] ],
+            'captcha_server'   => [ 'type' => 'url', 'label' => sleekier__( 'Address of your Cap server' ), 'default' => '', 'placeholder' => 'https://cap.example.com', 'help' => sleekier__( 'Without the site key.' ) ],
             'captcha_site_key' => [ 'type' => 'text', 'label' => sleekier__( 'Site key' ), 'default' => '' ],
             'captcha_secret'   => [ 'type' => 'secret', 'label' => sleekier__( 'Secret key' ), 'default' => '' ],
+            'captcha_home'     => [ 'type' => 'bool', 'label' => sleekier__( 'Use the captcha on the homepage' ), 'default' => '1' ],
+            'captcha_login'    => [ 'type' => 'bool', 'label' => sleekier__( 'Use the captcha on the login page' ), 'default' => '', 'help' => sleekier__( 'Apps that log in through the API are not asked for it.' ) ],
         ],
     ];
 }
@@ -343,8 +347,8 @@ function sleekier_save( array $post, array $files ): array {
     if ( $options['home_mode'] === 'redirect' && sleekier_redirect_target( $options ) === '' ) {
         $errors[] = sleekier__( 'Redirect to: enter an address other than this homepage. Until then visitors see your logo and text.' );
     }
-    if ( $options['captcha'] !== 'none' && ( $options['captcha_site_key'] === '' || $options['captcha_secret'] === '' ) ) {
-        $errors[] = sleekier__( 'Spam protection: enter both keys. Until then nobody can shorten links on the homepage.' );
+    if ( $options['captcha'] !== 'none' && sleekier_captcha_incomplete( $options ) ) {
+        $errors[] = sleekier__( 'Spam protection: enter both keys, and for Cap also the address of your server. Until then a captcha on the homepage stops everyone.' );
     }
 
     yourls_update_option( 'sleekier_settings', $options );

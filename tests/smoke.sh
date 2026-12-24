@@ -43,7 +43,7 @@ nonce() { grep -oE 'name="nonce" value="[^"]+"' <<<"$1" | head -1 | cut -d'"' -f
 defaults=()
 for pair in 'site_name=Sleekier' 'page_title=Test' 'description=Hello' 'admin_theme=auto' 'accent=#0b63d6' \
 	'home_bg=#0b63d6' 'home_card=#ffffff' 'home_mode=shorten' 'custom_keyword=1' 'show_stats=1' 'show_qr=1' \
-	'show_share=1' 'footer_links=Admin | /admin/' 'captcha=none' 'logo_size=96px' 'corners=8px'; do defaults+=(--form-string "$pair"); done
+	'show_share=1' 'footer_links=Admin | /admin/' 'captcha=none' 'captcha_home=1' 'logo_size=96px' 'corners=8px'; do defaults+=(--form-string "$pair"); done
 files=()
 settings() {
 	local args=() pair page="$site/admin/plugins.php?page=sleekier_settings"
@@ -200,6 +200,46 @@ settings 'captcha=turnstile' 'captcha_site_key=1x00000000000000000000AA' 'captch
 has 'Turnstile lets a human through' "$(shorten 'https://example.com/eight' '' 'cf-turnstile-response=XXXX.DUMMY.TOKEN.XXXX')" 'id="shorturl"'
 settings 'captcha=turnstile' 'captcha_site_key=1x00000000000000000000AA' 'captcha_secret=2x0000000000000000000000000000000AA' >/dev/null
 has 'Turnstile stops a bot' "$(shorten 'https://example.com/nine' '' 'cf-turnstile-response=XXXX.DUMMY.TOKEN.XXXX')" 'spam check did not succeed'
+settings 'captcha=turnstile' 'captcha_site_key=key' 'captcha_secret=wrong' 'captcha_home=' >/dev/null
+page="$(shorten 'https://example.com/no-captcha')"
+has 'captcha can be off on the homepage' "$page" 'id="shorturl"'
+has 'Cap without a server gives a message' "$(settings 'captcha=cap' 'captcha_site_key=key' 'captcha_secret=wrong')" 'also the address of your server'
+# Stands in for a Cap server, which gets the secret, the token and what the form does
+compose exec -T web sh -c 'mkdir -p s/cap/key && cd s/cap/key && echo "ForceType application/x-httpd-php" >.htaccess && cat >siteverify' <<'PHP'
+<?php echo json_encode( [ 'success' => $_POST === [ 'secret' => 'hush', 'response' => 'solved', 'action' => 'shorten' ] ] );
+PHP
+settings 'captcha=cap' 'captcha_server=http://localhost/s/cap/' 'captcha_site_key=key' 'captcha_secret=hush' >/dev/null
+has 'Cap is on the homepage' "$(visitor "$site/")" 'data-cap-api-endpoint="http://localhost/s/cap/key/"'
+has 'Cap lets a human through' "$(shorten 'https://example.com/cap-yes' '' 'cap-token=solved')" 'id="shorturl"'
+has 'Cap stops a bot' "$(shorten 'https://example.com/cap-no' '' 'cap-token=wrong')" 'spam check did not succeed'
+
+echo '--- captcha on the login page'
+# log_in [field=value]: as a new visitor, "Location" in the answer means it worked
+log_in() {
+	rm -f "$tmp/new"
+	curl -sSi -b "$tmp/new" -c "$tmp/new" --form-string "nonce=$(nonce "$(curl -sS -b "$tmp/new" -c "$tmp/new" "$site/admin/")")" \
+		--form-string username=admin --form-string "password=${2:-admin}" --form-string "${1:-extra=}" "$site/admin/"
+}
+token='cf-turnstile-response=XXXX.DUMMY.TOKEN.XXXX'
+turnstile=('captcha=turnstile' 'captcha_site_key=1x00000000000000000000AA' 'captcha_login=1')
+hasnt 'login page has no captcha by default' "$(visitor "$site/admin/")" 'captcha'
+page="$(settings "${turnstile[@]}" 'captcha_secret=2x0000000000000000000000000000000AA')"
+has 'settings tell that the captcha does not count yet' "$page" 'does not count yet'
+has 'login page has the captcha' "$(visitor "$site/admin/")" 'class="captcha cf-turnstile"'
+has 'wrong keys do not lock you out' "$(log_in "$token")" 'ocation: '
+settings "${turnstile[@]}" 'captcha_secret=1x0000000000000000000000000000000AA' >/dev/null
+has 'login works with the captcha' "$(log_in "$token")" 'ocation: '
+hasnt 'from then on the captcha counts' "$(admin "$site/admin/plugins.php?page=sleekier_settings")" 'does not count yet'
+page="$(log_in)"
+has 'login without the captcha is refused' "$page" 'spam check did not succeed'
+hasnt 'nobody is logged in then' "$page" 'ocation: '
+hasnt 'a wrong password is still refused' "$(log_in "$token" wrong)" 'ocation: '
+has 'someone who is logged in stays logged in' "$(admin "$site/admin/")" 'admin_menu_logout_link'
+page="$(curl -sS "$site/yourls-api.php?username=admin&password=admin&action=db-stats&format=json")"
+has 'API works without the captcha' "$page" 'total_links'
+settings "${turnstile[@]}" 'captcha_secret=other' >/dev/null
+has 'other keys have to prove themselves again' "$(log_in)" 'ocation: '
+settings >/dev/null
 
 echo '--- other settings in config.php'
 config() { compose exec -T web sed -i "$1" s/user/config.php; sleep 3; } # PHP looks for changed files every 2 seconds

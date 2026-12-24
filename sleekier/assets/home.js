@@ -1,21 +1,4 @@
-const form = document.getElementById('shorten');
 const result = document.getElementById('shorturl');
-
-// Google reCAPTCHA v3 has no widget: ask for a token at the moment the form is sent
-if (form && form.dataset.recaptcha) {
-	form.addEventListener('submit', (event) => {
-		event.preventDefault();
-		const send = (token) => {
-			form.elements['g-recaptcha-response'].value = token;
-			form.submit();
-		};
-		// Blocked or failed to load: send without token, the server then explains what went wrong
-		if (!window.grecaptcha) return send('');
-		grecaptcha.ready(() => {
-			grecaptcha.execute(form.dataset.recaptcha, { action: 'shorten' }).then(send, () => send(''));
-		});
-	});
-}
 
 if (result) {
 	const copyButton = document.getElementById('copy');

@@ -29,7 +29,7 @@ The successor of <a href="https://github.com/Flynntes/Sleeky">Sleeky</a>.</p>
 - **Or something else on the homepage:** only your logo and text, a redirect to another site, or a login first.
 - **A clean admin** in light, dark, or whatever the device prefers. Everyone switches it in the menu, also on a phone.
 - **Your own look:** logos, favicon, colours, fonts, background image, texts and footer links.
-- **Spam protection** with Cloudflare Turnstile, hCaptcha or Google reCAPTCHA v3.
+- **Spam protection** with Cap, Cloudflare Turnstile, hCaptcha or Google reCAPTCHA v3, on the homepage and the login page.
 - **Five languages:** English, Dutch, German, French and Spanish. It follows the language of your YOURLS.
 
 You set all of this in the YOURLS admin. There are no config files to edit, and Sleekier itself loads nothing

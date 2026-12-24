@@ -16,6 +16,7 @@ const SLEEKIER_VERSION = '3.1.0';
 require_once __DIR__ . '/settings.php';
 require_once __DIR__ . '/settings-page.php';
 require_once __DIR__ . '/home.php';
+require_once __DIR__ . '/captcha.php';
 require_once __DIR__ . '/delete-plugin.php';
 
 /*

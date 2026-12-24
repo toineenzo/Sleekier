@@ -362,6 +362,8 @@ body.login { display: grid; justify-items: center; align-content: center; min-he
 #login p { margin: 0 0 14px; font-weight: 600; }
 #login .text { width: 100%; margin: 4px 0 0; }
 #login input.button { width: 100%; min-height: 42px; }
+#login .captcha { display: flex; justify-content: center; margin-bottom: 16px; }
+#login cap-widget { flex: 1; --cap-widget-width: 100%; }
 #login p.error { padding: 10px 12px; }
 .login #footer { position: static; width: auto; background: none; text-align: center; }
 
@@ -383,7 +385,8 @@ body.login { display: grid; justify-items: center; align-content: center; min-he
 /* Hide what has no effect with the current choice */
 .sk-settings form:not(:has([data-field="home_mode"] [value="redirect"]:checked)) [data-field="redirect_url"],
 .sk-settings form:not(:has([data-field="home_mode"] [value="shorten"]:checked)) :is([data-field="require_login"], [data-field="placeholder"], [data-field="button_text"], [data-field="custom_keyword"], [data-field="show_stats"], [data-field="show_qr"], [data-field="show_share"]),
-.sk-settings form:has([data-field="captcha"] [value="none"]:checked) :is([data-field="captcha_site_key"], [data-field="captcha_secret"]) { display: none; }
+.sk-settings form:has([data-field="captcha"] [value="none"]:checked) [data-field^="captcha_"],
+.sk-settings form:not(:has([data-field="captcha"] [value="cap"]:checked)) [data-field="captcha_server"] { display: none; }
 
 @media (max-width: 900px) {
 	/* Wide tables of plugins scroll inside the page */

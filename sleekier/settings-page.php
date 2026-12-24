@@ -64,6 +64,9 @@ function sleekier_settings_page() {
         if ( $section === 'Homepage' && ( $notice = sleekier_home_notice() ) !== '' ) {
             echo '<p class="sk-message">' . $notice . '</p>';
         }
+        if ( $section === 'Spam protection' && sleekier_login_captcha_on( $options ) && !sleekier_captcha_proven( $options ) ) {
+            echo '<p class="sk-message" data-field="captcha_proof">' . yourls_esc_html( sleekier__( 'The captcha on the login page does not count yet. Log out and log in once with it. That way wrong keys cannot lock you out.' ) ) . '</p>';
+        }
         foreach ( $fields as $key => $field ) {
             sleekier_print_field( $key, $field, $options[ $key ] );
         }

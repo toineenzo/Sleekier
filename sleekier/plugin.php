@@ -3,7 +3,7 @@
 Plugin Name: Sleekier
 Plugin URI: https://github.com/toineenzo/Sleekier
 Description: A modern homepage and admin theme for YOURLS, with settings for logo, colours, homepage and spam protection. Successor of Sleeky by Flynn Tesoriero.
-Version: 3.0.0
+Version: 3.1.0
 Author: Toine Rademacher (toineenzo)
 Author URI: https://github.com/toineenzo
 */
@@ -11,7 +11,7 @@ Author URI: https://github.com/toineenzo
 // No direct call
 if ( !defined( 'YOURLS_ABSPATH' ) ) die();
 
-const SLEEKIER_VERSION = '3.0.0';
+const SLEEKIER_VERSION = '3.1.0';
 
 require_once __DIR__ . '/settings.php';
 require_once __DIR__ . '/settings-page.php';

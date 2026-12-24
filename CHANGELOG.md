@@ -3,26 +3,35 @@
 Numbers like #35 refer to issues and pull requests of the original
 [Sleeky](https://github.com/Flynntes/Sleeky/issues).
 
-## Unreleased
+## 3.1.0 (2026-12-24)
 
-- The theme switch, the user and a logout button are at the bottom of the menu, above the version. On phones too.
-- Icons on the buttons to shorten, search and clear, and on the menu button on phones
+To update, replace the files or upload `sleekier-plugin-3.1.0.zip` in Plugin Manager and activate Sleekier again. Your
+settings and uploaded images stay. See [Update](https://github.com/toineenzo/Sleekier/wiki/Installation#update).
+
+### Added
+
+- Sleekier speaks Dutch, German, French and Spanish. It follows `YOURLS_LANG` and leaves the translation of YOURLS alone.
 - Choose the fonts of the homepage and the admin from Google Fonts. The default fonts still come from your own site.
 - More settings for the homepage: logo size, corners, the texts in the field and on the button, and asking search engines
   not to show it
-- Sleekier speaks Dutch, German, French and Spanish. It follows `YOURLS_LANG` and leaves the translation of YOURLS alone.
-- Releases have a second ZIP with only the plugin, for Plugin Manager
+- The Plugins page has a search field, a filter for active and inactive plugins, and a button to delete inactive plugins.
+- Releases have a second ZIP with only the plugin, for Plugin Manager.
+
+### Changed
+
+- The theme switch, the user and a logout button are at the bottom of the menu, above the version. On phones too.
+- The Tools page shows the bookmarklets first and the explanation below them, and can copy your API token.
+- The homepage opens the statistics in a new tab and shows the QR code full screen when you click it.
+- Icons on the buttons of the homepage and the admin, and on the menu button on phones
+- The title is the first field when you edit a link.
+
+### Fixed
+
+- Plugin Manager can update Sleekier. Before, it said the update succeeded but changed nothing.
 - Tested with 49 other plugins. Plugin Manager is readable in the dark theme, wide pages of plugins fit on a phone, and all
   types of fields and buttons of plugins follow the theme.
-- Plugin Manager can update Sleekier. Before, it said the update succeeded but changed nothing.
-- The title is the first field when you edit a link.
 - The buttons in the list of links are dark in the dark theme.
-- The Plugins page has a search field, a filter for active and inactive plugins, and buttons instead of links.
-- Delete inactive plugins on the Plugins page.
-- The Tools page shows the bookmarklets first and the explanation below them, and can copy your API token.
-- The homepage opens the statistics in a new tab, shows the QR code full screen when you click it, and has icons on the
-  buttons.
-- The footer says "v3.0.0" instead of "v 3.0.0"
+- The footer says "v3.1.0" instead of "v 3.1.0".
 
 ## 3.0.0 (2026-12-24)
 

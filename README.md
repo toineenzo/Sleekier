@@ -1,35 +1,70 @@
-[![sleeky logo](sleeky-frontend/frontend/assets/img/logo-small.png)](https://sleeky.flynntes.com)
+<p align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="user/plugins/sleekier/assets/img/logo-white.svg">
+  <img src="user/plugins/sleekier/assets/img/logo-black.svg" alt="Sleekier" height="72">
+</picture></p>
 
-Sleeky is a minimal interface package for use with [YOURLS](https://github.com/YOURLS/YOURLS), an open source URL shortener. Sleeky adds a public interface and overhauls the backend (admin) interface. Using this theme you can create your own Bitly / URL shortening site or a shortening site for internal use at companies.
+<p align="center">A homepage and admin theme for <a href="https://yourls.org">YOURLS</a>, the self-hosted URL shortener.<br>
+The successor of <a href="https://github.com/Flynntes/Sleeky">Sleeky</a>.</p>
 
-Sleeky is split into two parts - **frontend** and **backend**.
-* **Frontend** adds a public user interface. Use this for creating a branded URL shortener or shortening service.
-* **Backend** makes the YOURLS backend look a lot prettier and makes various administrative tasks easier.
+[![CI](https://github.com/toineenzo/Sleekier/actions/workflows/ci.yml/badge.svg)](https://github.com/toineenzo/Sleekier/actions/workflows/ci.yml)
 
-[**Sleeky website & demo**](https://sleeky.flynntes.com)
+![Homepage with a form to shorten a link](docs/homepage.png)
 
-# Screenshots
-![Frontend Screenshot](http://sleeky.flynntes.com/assets/img/slides/frontend.png)
-![Backend Screenshot](http://sleeky.flynntes.com/assets/img/slides/light_index.png)
+| Light | Dark |
+| --- | --- |
+| ![Admin in the light theme](docs/admin-light.png) | ![Admin in the dark theme](docs/admin-dark.png) |
 
-## Quick Start
-1. Get a YOURLS install up and running.
-2. Clone this repo.
-3. Move the contents of the `sleeky-frontend` directory to the root of your YOURLS installation.
-4. Open the frontend/config.php file and change the values to suit (Remember to setup reCAPTCHA).
-*Sleeky frontend is now installed a ready*
-5. Move the `sleeky-backend` folder to the `user/plugins/` folder of your YOURLS installation.
-6. Activate the plugin in the YOURLS admin area (`example.com/admin/plugins.php`). The plugin will show as Sleeky Backend.
-7. Done. Sleeky is now installed
+## What you get
 
-## Documentation 
-Everything you need to know about Sleeky can be found in the Wiki! You can find that [here](https://github.com/Flynntes/Sleeky/wiki)
+- **A public homepage** where visitors shorten links, with a copy button, QR code and share button.
+- **Or something else on the homepage:** only your logo and text, a redirect to another site, or a login first.
+- **A clean admin** in light, dark, or whatever the device prefers. It works on phones too.
+- **Your own look:** logos, favicon, colours, background image, texts and footer links.
+- **Spam protection** with Cloudflare Turnstile, hCaptcha or Google reCAPTCHA v3.
 
-## Help
-Need a hand? I would love to help you out! Head over to my [site](http://flynntes.com/contact). Alternatively, you could open an issue on GitHub or you could [tweet me](http://twitter.com/flynntes).
+You set all of this in the YOURLS admin. There are no config files to edit, and Sleekier itself loads nothing
+from other sites unless you turn on a captcha.
 
-## Versioning
-Sleeky follows the principles of [Semantic Versioning](http://semver.org/).
+![Settings page](docs/settings.png)
+
+## Install
+
+You need YOURLS 1.10 or newer and PHP 8.1 or newer. Every change is tested on YOURLS 1.10.6 with PHP 8.1 and 8.6.
+
+1. Download the [latest release](https://github.com/toineenzo/Sleekier/releases), or
+   [the current code](https://github.com/toineenzo/Sleekier/archive/refs/heads/main.zip) if there is no release yet.
+2. Copy `index.php` and the `user` folder into the folder where YOURLS is installed. This adds files to your `user`
+   folder and leaves your config and other plugins alone. If you already have an `index.php` there, keep a copy of it.
+3. In the YOURLS admin, go to **Manage Plugins** and activate **Sleekier**.
+4. Open **Sleekier** in the menu to change the settings.
+
+Only want the admin theme? Then skip `index.php`.
+
+**Coming from Sleeky?** Your settings come along. Read
+[Upgrading from Sleeky](https://github.com/toineenzo/Sleekier/wiki/Upgrading-from-Sleeky) first, because the files have moved.
+
+## Help and contributing
+
+- The [wiki](https://github.com/toineenzo/Sleekier/wiki) explains every setting and has a troubleshooting page.
+- Found a bug or missing something? [Open an issue](https://github.com/toineenzo/Sleekier/issues).
+- Found a security problem? Please follow [SECURITY.md](SECURITY.md).
+- Want to change the code? Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Thank you
+
+Sleekier exists because of [**Sleeky**](https://github.com/Flynntes/Sleeky), designed and built by
+[Flynn Tesoriero](https://github.com/Flynntes) since 2015. The idea, the look of the homepage and years of work come from
+there. Thank you, Flynn!
+
+Thanks also to everyone who
+[contributed to Sleeky](https://github.com/Flynntes/Sleeky/graphs/contributors): QuoterMusic, nextgen-networks, didoin,
+garyhtou, master3395, bs10081, vachan, Yonninout and eneerge. And to the people whose open pull requests and bug reports
+shaped this version, among them Fclem, secondtruth and master3395. The [changelog](CHANGELOG.md) lists which ones.
+
+Sleekier includes [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT), and the
+fonts [Montserrat](https://github.com/JulietaUla/Montserrat) and [Open Sans](https://github.com/googlefonts/opensans)
+(SIL Open Font License).
 
 ## License
-This code is released under the [MIT License](https://github.com/Flynntes/Sleeky/blob/master/LICENSE.md)
+
+[MIT](LICENSE.md), like Sleeky.

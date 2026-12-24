@@ -1,0 +1,24 @@
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: test
+      MARIADB_DATABASE: yourls
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      retries: 60
+  web:
+    build:
+      context: ..
+      dockerfile: tests/Dockerfile
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.6}
+        YOURLS_VERSION: ${YOURLS_VERSION:-1.10.6}
+    environment:
+      YOURLS_SITE: http://localhost:${PORT:-8099}/s
+    ports:
+      - "127.0.0.1:${PORT:-8099}:80"
+    depends_on:
+      db:
+        condition: service_healthy

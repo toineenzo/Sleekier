@@ -1,0 +1,189 @@
+#!/usr/bin/env bash
+# Installs a throwaway YOURLS with Sleekier in Docker and goes through everything with curl.
+#
+#   tests/smoke.sh                             PHP 8.6 on port 8099
+#   PHP_VERSION=8.1 PORT=8097 tests/smoke.sh
+#   KEEP=1 tests/smoke.sh                      leave it running afterwards (admin / admin)
+set -uo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+
+export PORT="${PORT:-8099}" PHP_VERSION="${PHP_VERSION:-8.6}"
+site="http://localhost:$PORT/s"
+compose() { docker compose -f "$here/docker-compose.yml" -p "sleekier-smoke-$PORT" "$@"; }
+tmp="$(mktemp -d)"
+cd "$tmp" || exit 1 # relative paths, because Git Bash on Windows doesn't translate "@/tmp/file" for curl
+failed=0
+
+cleanup() {
+	cd / && rm -rf "$tmp"
+	[ -n "${KEEP:-}" ] || compose down -v >/dev/null 2>&1
+}
+trap cleanup EXIT
+
+admin() { curl -sS -b "$tmp/admin" -c "$tmp/admin" "$@"; }       # logged in
+visitor() { curl -sS -b "$tmp/visitor" -c "$tmp/visitor" "$@"; } # not logged in
+
+pass() { echo "ok    $1"; }
+fail() { echo "FAIL  $1"; failed=1; }
+
+# has <name> <text> <fixed string>, hasnt is the opposite. An empty page or a PHP message always fails.
+has() { sane "$1" "$2" && if grep -qF -- "$3" <<<"$2"; then pass "$1"; else fail "$1: '$3' not found"; fi; }
+hasnt() { sane "$1" "$2" && if grep -qF -- "$3" <<<"$2"; then fail "$1: found '$3'"; else pass "$1"; fi; }
+sane() {
+	local message
+	[ -n "$2" ] || { fail "$1: empty answer"; return 1; }
+	message="$(grep -m1 -E '(Warning|Notice|Deprecated|Fatal error|Parse error)(</b>)?: ' <<<"$2")" || return 0
+	fail "$1: PHP message: $message"
+	return 1
+}
+
+nonce() { grep -oE 'name="nonce" value="[^"]+"' <<<"$1" | head -1 | cut -d'"' -f4; }
+
+# settings <key=value>...: save the settings form like a browser would, with these fields changed
+defaults=()
+for pair in 'site_name=Sleekier' 'page_title=Test' 'description=Hello' 'admin_theme=auto' 'accent=#0b63d6' \
+	'home_bg=#0b63d6' 'home_card=#ffffff' 'home_mode=shorten' 'custom_keyword=1' 'show_stats=1' 'show_qr=1' \
+	'show_share=1' 'footer_links=Admin | /admin/' 'captcha=none'; do defaults+=(--form-string "$pair"); done
+files=()
+settings() {
+	local args=() pair page="$site/admin/plugins.php?page=sleekier_settings"
+	for pair in "$@"; do args+=(--form-string "$pair"); done
+	# PHP uses the last value of a field that is sent twice, so the arguments win from the defaults
+	admin -L --form-string "nonce=$(nonce "$(admin "$page")")" \
+		"${defaults[@]}" ${args[@]+"${args[@]}"} ${files[@]+"${files[@]}"} "$page"
+}
+
+# shorten <url> [keyword] [field=value]: use the form on the homepage as a visitor
+shorten() {
+	visitor --form-string "nonce=$(nonce "$(visitor "$site/")")" --form-string "url=$1" --form-string "keyword=${2:-}" \
+		--form-string "${3:-extra=}" "$site/"
+}
+
+compose down -v >/dev/null 2>&1 # left behind by KEEP=1
+compose up -d --build --quiet-pull >"$tmp/log" 2>&1 || { cat "$tmp/log"; exit 1; }
+for _ in $(seq 30); do curl -sf -o /dev/null "$site/admin/install.php" && break; sleep 1; done
+echo "PHP $(compose exec -T web php -r 'echo PHP_VERSION;')"
+
+echo '--- install'
+has 'YOURLS installs' "$(visitor "$site/admin/install.php?install=1")" 'successfully created'
+has 'homepage explains that the plugin is not active' "$(visitor "$site/")" 'Activate the Sleekier plugin'
+
+login="$(admin "$site/admin/")"
+admin -o /dev/null --form-string "nonce=$(nonce "$login")" --form-string username=admin --form-string password=admin "$site/admin/index.php"
+plugins="$(admin "$site/admin/plugins.php")"
+activate="$(grep -oE "plugins\.php\?[^'\"]*action=activate[^'\"]*plugin=sleekier[^'\"]*" <<<"$plugins" | head -1 | sed 's/&#038;/\&/g; s/&amp;/\&/g')"
+has 'plugin activates' "$(admin -L "$site/admin/$activate")" 'Plugin has been activated'
+
+echo '--- settings of an old Sleeky install'
+# One image that came with Sleeky, and one of the site itself in the same folder
+compose exec -T web sh -c 'mkdir -p s/frontend/assets/img && cd s/frontend/assets/img &&
+	cat > logo-black.png && cp /var/www/html/s/images/chart_bar.png favicon.ico' <"$here/sleeky-logo.png"
+compose exec -T web sh -c 'cat > s/frontend/config.php' <<'PHP'
+<?php
+define( 'shortTitle', 'Old name' ); define( 'title', 'Old title' ); define( 'description', 'Old text' );
+define( 'colour', '#c0ffee' ); define( 'backgroundImage', '/frontend/assets/img/bg.jpg' );
+define( 'logo', '/frontend/assets/img/logo-black.png' ); define( 'favicon', '/frontend/assets/img/favicon.ico' );
+define( 'enableCustomURL', false ); define( 'enableRecaptcha', false );
+$footerLinks = [ 'Nowhere' => '#', 'About' => 'https://example.com/about' ];
+PHP
+page="$(visitor "$site/")"
+has 'old name is used' "$page" 'Old name'
+has 'old colour is used' "$page" '--bg:#c0ffee'
+has 'old footer links are used' "$page" 'https://example.com/about'
+hasnt 'old custom URL switch is used' "$page" 'name="keyword"'
+hasnt 'logo that came with Sleeky is not used' "$page" 'logo-black.png'
+hasnt 'missing image is not used' "$page" 'bg.jpg'
+has 'own image with the name of a Sleeky image is used' "$page" '/frontend/assets/img/favicon.ico'
+compose exec -T web rm -r s/frontend
+
+echo '--- admin'
+has 'settings save' "$(settings)" 'Settings saved.'
+has 'admin has the theme' "$(admin "$site/admin/")" 'assets/admin.css'
+has 'tools page works' "$(admin "$site/admin/tools.php")" 'assets/admin.css'
+has 'login page has the theme' "$(visitor "$site/admin/")" 'assets/admin.css'
+hasnt 'theme can be switched off' "$(settings 'admin_theme=off')" 'admin.css'
+page="$(settings 'accent=red;}</style><script>alert(1)</script>' 'site_name=Kept')"
+has 'invalid colour is refused' "$page" 'Accent: this value is not valid.'
+has 'the other fields are still saved' "$page" 'value="Kept"'
+hasnt 'invalid colour does not reach the page' "$page" '<script>alert(1)'
+has 'javascript: address is refused' "$(settings 'footer_links=Bad | javascript:alert(1)')" 'Footer links: write each line'
+has 'saving without a nonce is refused' "$(admin --form-string site_name=Hacked "$site/admin/plugins.php?page=sleekier_settings")" 'Unauthorized action or expired link'
+hasnt 'visitors cannot open the settings' "$(visitor "$site/admin/plugins.php?page=sleekier_settings")" 'data-field='
+
+echo '--- uploads'
+base64 -d >"$tmp/logo.png" <<<'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+echo '<?php echo "owned";' >"$tmp/evil.php"
+cat "$tmp/logo.png" "$tmp/evil.php" >"$tmp/both.php"
+echo '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>' >"$tmp/evil.svg"
+files=(-F "home_logo_file=@logo.png")
+settings >/dev/null
+logo="$(visitor "$site/" | grep -oE 'http[^"]*/user/sleekier/[0-9a-f]{16}\.png' | head -1)"
+has 'uploaded logo is on the homepage and loads' "$(curl -sSI "$logo")" 'image/png'
+files=(-F "home_logo_file=@evil.php;type=image/png")
+has 'PHP file is refused' "$(settings)" 'Homepage logo: use a PNG'
+files=(-F "home_logo_file=@evil.svg;type=image/svg+xml")
+has 'SVG file is refused' "$(settings)" 'Homepage logo: use a PNG'
+files=(-F "home_logo_file=@both.php;type=image/png")
+settings >/dev/null
+hasnt 'image with PHP inside is not stored as .php' "$(compose exec -T web ls s/user/sleekier)" '.php'
+files=()
+settings >/dev/null
+
+echo '--- shorten'
+page="$(shorten 'https://example.com/one' 'first')"
+has 'link is shortened' "$page" "value=\"$site/first\""
+has 'QR code script is included' "$page" 'qrcode.js'
+has 'short link works' "$(curl -sSI "$site/first")" 'https://example.com/one'
+has 'same link again returns the same short link' "$(shorten 'https://example.com/one')" "value=\"$site/first\""
+shorten 'example.org/two' 'second' >/dev/null
+has 'address without protocol becomes https' "$(curl -sSI "$site/second")" 'https://example.org/two'
+has 'taken keyword is refused' "$(shorten 'https://example.com/three' 'first')" 'role="alert"'
+has 'empty form is refused' "$(shorten '')" 'Enter a link to shorten.'
+has 'wrong nonce is refused' "$(visitor --form-string nonce=wrong --form-string url=https://example.com/csrf "$site/")" 'open for too long'
+page="$(curl -sS --form-string "nonce=$(nonce "$(visitor "$site/")")" --form-string url=https://example.com/csrf "$site/")"
+has 'nonce of another browser is refused' "$page" 'open for too long'
+has 'keyword that YOURLS would change is refused' "$(shorten 'https://example.com/key' 'my-key')" 'This would work: mykey'
+hasnt 'input is escaped' "$(shorten '"><script>alert(1)</script>' '"><script>alert(2)</script>')" '<script>alert('
+settings 'custom_keyword=' >/dev/null
+page="$(shorten 'https://example.com/four' 'mine')"
+has 'link without own keyword is shortened' "$page" 'id="shorturl"'
+hasnt 'keyword is ignored when switched off' "$page" "$site/mine"
+
+echo '--- homepage modes'
+settings 'description=<b onclick="x">Hi</b><script>alert(1)</script><a href="javascript:alert(1)">x</a>' 'site_name="><script>alert(1)</script>' >/dev/null
+page="$(visitor "$site/")"
+hasnt 'text and name are escaped' "$page" '<script>alert(1)'
+hasnt 'no event handlers in text' "$page" '<b onclick'
+hasnt 'no javascript: links in text' "$page" 'href="javascript:'
+settings 'home_mode=landing' >/dev/null
+hasnt 'landing page has no form' "$(visitor "$site/")" '<form'
+hasnt 'landing page does not accept links' "$(visitor --form-string url=https://example.com/five "$site/")" 'id="shorturl"'
+settings 'home_mode=redirect' 'redirect_url=https://example.net/x' >/dev/null
+has 'homepage redirects' "$(curl -sSI "$site/")" 'ocation: https://example.net/x'
+has 'redirect to itself gives a message' "$(settings 'home_mode=redirect' "redirect_url=$site/index.php?x")" 'other than this homepage'
+has 'redirect to itself does not loop' "$(curl -sSi "$site/")" ' 200 OK'
+settings 'require_login=1' >/dev/null
+has 'login is asked when required' "$(visitor "$site/")" 'name="password"'
+hasnt 'nothing is shortened without login' "$(visitor --form-string url=https://example.com/six "$site/")" 'id="shorturl"'
+has 'logged-in user gets the form' "$(admin "$site/")" 'name="url"'
+settings 'captcha=turnstile' 'captcha_site_key=key' 'captcha_secret=hush-hush' >/dev/null
+hasnt 'captcha secret is not sent to the browser' "$(admin "$site/admin/plugins.php?page=sleekier_settings")" 'hush-hush'
+has 'captcha is on the homepage' "$(visitor "$site/")" 'challenges.cloudflare.com'
+has 'no captcha answer, no link' "$(shorten 'https://example.com/seven')" 'spam check did not succeed'
+# Cloudflare's public test keys: the first secret accepts everyone, the second refuses everyone
+settings 'captcha=turnstile' 'captcha_site_key=1x00000000000000000000AA' 'captcha_secret=1x0000000000000000000000000000000AA' >/dev/null
+has 'Turnstile lets a human through' "$(shorten 'https://example.com/eight' '' 'cf-turnstile-response=XXXX.DUMMY.TOKEN.XXXX')" 'id="shorturl"'
+settings 'captcha=turnstile' 'captcha_site_key=1x00000000000000000000AA' 'captcha_secret=2x0000000000000000000000000000000AA' >/dev/null
+has 'Turnstile stops a bot' "$(shorten 'https://example.com/nine' '' 'cf-turnstile-response=XXXX.DUMMY.TOKEN.XXXX')" 'spam check did not succeed'
+
+echo '--- the rest of YOURLS'
+settings >/dev/null
+api="$(curl -sS "$site/yourls-api.php?username=admin&password=admin&action=stats&format=json&filter=top&limit=1")"
+if [ "${api:0:1}" = '{' ]; then pass 'API answers with clean JSON'; else fail "API answer: ${api:0:200}"; fi
+has 'statistics page works' "$(admin "$site/first+")" 'assets/admin.css'
+hasnt 'private statistics stay private' "$(visitor "$site/first+")" 'Traffic statistics'
+log="$(compose logs web 2>&1 | grep -E 'PHP (Warning|Notice|Deprecated|Fatal|Parse)' | sort -u | head -5)"
+if [ -z "$log" ]; then pass 'no PHP messages in the log'; else fail "PHP log: $log"; fi
+
+[ "$failed" = 0 ] && echo 'All good.'
+exit "$failed"

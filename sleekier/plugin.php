@@ -66,7 +66,18 @@ function sleekier_admin_head() {
         yourls_esc_attr( sleekier_asset( 'admin.js' ) )
     );
 
-    $texts = [ 'filters' => sleekier__( 'Filters' ), 'active' => sleekier__( 'Filters (%s active)' ), 'share' => sleekier__( 'Share on X' ) ];
+    $texts = [
+        'filters'  => sleekier__( 'Filters' ),
+        'filtered' => sleekier__( 'Filters (%s active)' ),
+        'share'    => sleekier__( 'Share on X' ),
+        'search'   => sleekier__( 'Search plugins' ),
+        'all'      => sleekier__( 'All' ),
+        'active'   => sleekier__( 'Active' ),
+        'inactive' => sleekier__( 'Inactive' ),
+        'nothing'  => sleekier__( 'No plugins found.' ),
+        'copy'     => sleekier__( 'Copy' ),
+        'copied'   => sleekier__( 'Copied' ),
+    ];
     echo '<script>const sleekierTexts = ' . json_encode( $texts, JSON_HEX_TAG ) . "</script>\n";
 
     // YOURLS wipes the icons of disabled buttons, which are the ones of a link that is being edited
@@ -96,7 +107,7 @@ function sleekier_menu_end() {
         echo '<li id="admin_menu_logout_link">' . sleekier_logout_link() . '</li>';
     }
     echo '<li class="sk-theme"><fieldset><legend>' . yourls_esc_html( sleekier__( 'Theme' ) ) . '</legend>';
-    foreach ( [ 'light' => sleekier__( 'Light' ), 'dark' => sleekier__( 'Dark' ), 'auto' => sleekier__( 'Auto' ) ] as $theme => $label ) {
+    foreach ( [ 'auto' => sleekier__( 'Auto' ), 'light' => sleekier__( 'Light' ), 'dark' => sleekier__( 'Dark' ) ] as $theme => $label ) {
         printf(
             '<label title="%s"><input type="radio" name="sk-theme" value="%s"%s><span>%s</span></label>',
             yourls_esc_attr( $theme === 'auto' ? sleekier__( 'Follow the device' ) : $label ),

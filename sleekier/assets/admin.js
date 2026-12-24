@@ -93,7 +93,7 @@ if (filters) {
 	const box = document.createElement('details');
 	box.className = 'sk-filters';
 	const summary = document.createElement('summary');
-	summary.textContent = active ? sleekierTexts.active.replace('%s', active) : sleekierTexts.filters;
+	summary.textContent = active ? sleekierTexts.filtered.replace('%s', active) : sleekierTexts.filters;
 	box.append(summary, filters);
 	document.querySelector('#main_table').before(box);
 
@@ -106,3 +106,90 @@ if (filters) {
 // Phones show each link as a card without the table head, so the number of clicks needs its name
 const clicks = document.querySelector('#main_table_head_clicks');
 clicks?.closest('table').style.setProperty('--sk-clicks', JSON.stringify(clicks.textContent.trim() + ': '));
+
+// Plugins page: search and filter the list. The filter icon of YOURLS does part of this, so it stays in the page but hides.
+const plugins = [...document.querySelectorAll('body.plugins #main_table tr.plugin')];
+
+if (plugins.length) {
+	const bar = document.createElement('div');
+	bar.className = 'sk-plugins';
+	const search = document.createElement('input');
+	search.type = 'search';
+	search.placeholder = search.ariaLabel = sleekierTexts.search;
+	const choice = document.createElement('fieldset');
+	const nothing = document.createElement('p');
+	nothing.setAttribute('role', 'status');
+
+	let show = 'all';
+	const update = () => {
+		const words = search.value.toLowerCase().split(/\s+/);
+		for (const row of plugins) {
+			const text = row.textContent.toLowerCase();
+			row.hidden = (show !== 'all' && !row.classList.contains(show)) || !words.every((word) => text.includes(word));
+		}
+		nothing.textContent = plugins.every((row) => row.hidden) ? sleekierTexts.nothing : '';
+	};
+
+	for (const value of ['all', 'active', 'inactive']) {
+		const label = document.createElement('label');
+		const radio = document.createElement('input');
+		radio.type = 'radio';
+		radio.name = 'sk-show';
+		radio.checked = value === show;
+		radio.addEventListener('change', () => { show = value; update(); });
+		const text = document.createElement('span');
+		const count = value === 'all' ? plugins.length : plugins.filter((row) => row.classList.contains(value)).length;
+		text.textContent = `${sleekierTexts[value]} (${count})`;
+		label.append(radio, text);
+		choice.append(label);
+	}
+
+	search.addEventListener('input', update);
+	bar.append(search, choice);
+	const table = document.querySelector('#main_table');
+	table.before(bar);
+	table.after(nothing);
+	document.querySelector('#toggle_plugins')?.style.setProperty('display', 'none');
+}
+
+// Tools page: a card per chapter, with the bookmarklets themselves above the long explanation
+const tools = document.querySelector('body.tools main');
+
+if (tools) {
+	for (const title of tools.querySelectorAll(':scope > h2')) {
+		const card = document.createElement('section');
+		card.className = 'sk-card';
+		title.before(card);
+		card.append(title);
+		while (card.nextSibling && card.nextSibling.nodeName !== 'H2') card.append(card.nextSibling);
+	}
+
+	const table = tools.querySelector('.sk-card > table');
+	const list = tools.querySelector('.sk-card:first-child > h3 + ul');
+	if (table && list) {
+		const box = document.createElement('details');
+		const summary = document.createElement('summary');
+		const title = list.previousElementSibling;
+		summary.textContent = title.textContent;
+		box.append(summary);
+		while (title.nextSibling && title.nextSibling.nodeName !== 'H3') box.append(title.nextSibling);
+		title.remove();
+		table.after(box);
+	}
+
+	// The clipboard only works on https and localhost
+	const token = navigator.clipboard && tools.querySelector('p > strong > code');
+	if (token) {
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.className = 'button sk-copy';
+		button.ariaLive = 'polite';
+		button.textContent = sleekierTexts.copy;
+		button.addEventListener('click', async () => {
+			await navigator.clipboard.writeText(token.textContent);
+			button.textContent = sleekierTexts.copied;
+			setTimeout(() => { button.textContent = sleekierTexts.copy; }, 2000);
+		});
+		token.parentNode.after(' ', button);
+	}
+}

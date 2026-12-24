@@ -217,7 +217,7 @@ page="$(admin "$site/admin/plugins.php?page=sleekier_settings")"
 has 'notice when index.php is not ours' "$page" 'index.php</a> of Sleekier'
 has 'public YOURLS is explained' "$page" 'because your statistics are public'
 compose exec -T web mv s/index.bak s/index.php
-has 'homepage works on a public YOURLS' "$(shorten 'https://example.com/twelve')" '+">Statistics</a>'
+has 'homepage works on a public YOURLS' "$(shorten 'https://example.com/twelve')" '+" target="_blank">Statistics</a>'
 config "s/PRIVATE', false/PRIVATE', true/; s/LANG', ''/LANG', 'nl_BE'/"
 page="$(visitor "$site/")"
 has 'homepage follows the language of YOURLS' "$page" '<html lang="nl">'

@@ -49,5 +49,10 @@ if (result) {
 		code.make();
 		qr.innerHTML = code.createSvgTag({ scalable: true, margin: 4 });
 		qr.hidden = false;
+
+		// Full screen: one big button, so a click anywhere closes it. Escape works too.
+		const full = document.getElementById('qr-full');
+		full.querySelector('button').innerHTML = qr.innerHTML;
+		qr.addEventListener('click', () => full.showModal());
 	}
 }

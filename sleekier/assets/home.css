@@ -57,6 +57,10 @@ input {
 input::placeholder { color: var(--muted); opacity: 1; }
 
 .row button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
 	height: 52px;
 	min-width: 128px;
 	padding: 0 24px;
@@ -68,6 +72,9 @@ input::placeholder { color: var(--muted); opacity: 1; }
 	cursor: pointer;
 	transition: background-color .15s;
 }
+/* The icons of the admin, see admin.css: number 0 is a link, 14 is copy */
+.row button::before { content: ""; flex: none; width: 18px; height: 18px; background: currentcolor; mask: url(img/icons.svg?15) calc(var(--i, 0) * -18px) 0 / 270px 18px; }
+#copy { --i: 14; }
 .row button:hover { background: color-mix(in srgb, var(--accent) 85%, var(--on-card)); }
 
 :focus-visible { position: relative; z-index: 1; outline: 3px solid var(--on-card); outline-offset: 2px; }
@@ -84,8 +91,12 @@ summary { width: fit-content; padding: 6px 0; color: var(--muted); font-size: 14
 
 .error { padding: 12px 16px; border-radius: var(--field-corners); background: #b3261e; color: #fff; overflow-wrap: anywhere; }
 
-#qr { width: 176px; margin: 28px auto 0; background: #fff; border-radius: 6px; }
-#qr svg { display: block; width: 100%; height: auto; }
+#qr { display: block; width: 176px; margin: 28px auto 0; padding: 0; border: 0; background: #fff; border-radius: 6px; cursor: zoom-in; }
+:is(#qr, #qr-full) svg { display: block; width: 100%; height: auto; }
+#qr-full { width: 100%; max-width: none; height: 100%; max-height: none; padding: 0; border: 0; background: #fff; }
+#qr-full button { position: fixed; inset: 0; display: grid; place-items: center; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-out; }
+#qr-full svg { width: min(100vw, 100vh); width: min(100vw, 100dvh); }
+#qr-full button::after { content: "\d7"; position: absolute; top: 8px; right: 20px; color: #000; font: 40px/1 system-ui, sans-serif; }
 
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin: 24px 0 0; }
 .link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

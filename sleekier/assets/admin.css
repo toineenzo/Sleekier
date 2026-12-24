@@ -62,14 +62,15 @@ ul#admin_menu #admin_menu_logout_link { display: flex; align-items: center; gap:
 #admin_menu_logout_link strong { display: block; color: var(--text); font-size: 14px; }
 ul#admin_menu #admin_menu_logout_link a { gap: 6px; padding: 6px 10px; border: 1px solid var(--field-line); border-radius: 6px; font-size: 13px; font-weight: 600; }
 
-/* Icons: icons.svg is one row of them, --i is the place in that row. Links of other plugins get the plug. */
-#admin_menu_logout_link::before, #admin_menu_logout_link a::before, .sk-button::before, .sk-menu::before, .admin_menu_toplevel > a::before, #admin_menu_help_link > a::before, .sk-theme span::before, .sk-filters summary::before {
+/* Icons: icons.svg is one row of them, --i is the place in that row. Links of other plugins get the plug.
+   The number in the address is how many there are, so browsers fetch the file again when that changes. */
+#admin_menu_logout_link::before, #admin_menu_logout_link a::before, .sk-button::before, .sk-menu::before, .admin_menu_toplevel > a::before, #admin_menu_help_link > a::before, .sk-theme span::before, .sk-filters summary::before, .sk-copy::before {
 	content: "";
 	flex: none;
 	width: 18px;
 	height: 18px;
 	background: currentcolor;
-	mask: url(img/icons.svg) calc(var(--i, 2) * -18px) 0 / 252px 18px;
+	mask: url(img/icons.svg?15) calc(var(--i, 2) * -18px) 0 / 270px 18px;
 }
 #admin_menu_logout_link { --i: 8; }
 #admin_menu_logout_link a { --i: 10; }
@@ -85,16 +86,17 @@ ul#admin_menu #admin_menu_logout_link a { gap: 6px; padding: 6px 10px; border: 1
 .sk-button:has(#submit-sort) { --i: 11; }
 .sk-button:has(#submit-clear-filter) { --i: 12; }
 .sk-menu { --i: 13; }
+.sk-copy { --i: 14; }
 
-/* Light, dark or follow the device */
-.sk-theme fieldset { display: flex; margin: 0; padding: 3px; border: 0; border-radius: 8px; background: var(--raised); }
+/* Follow the device, light or dark. The filter on the Plugins page looks the same. */
+:is(.sk-theme, .sk-plugins) fieldset { display: flex; margin: 0; padding: 3px; border: 0; border-radius: 8px; background: var(--raised); }
 .sk-theme legend { position: absolute; clip-path: inset(50%); }
-.sk-theme label { flex: 1; cursor: pointer; }
-.sk-theme input { position: absolute; opacity: 0; }
-.sk-theme span { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 6px; color: var(--muted); font-size: 12px; }
-.sk-theme label:hover span { color: var(--text); }
-.sk-theme :checked + span { background: var(--surface); color: var(--text); font-weight: 600; }
-.sk-theme :focus-visible + span { outline: 2px solid var(--link); }
+:is(.sk-theme, .sk-plugins) label { flex: 1; cursor: pointer; }
+:is(.sk-theme, .sk-plugins) fieldset input { position: absolute; opacity: 0; }
+:is(.sk-theme, .sk-plugins) span { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 6px; color: var(--muted); font-size: 12px; }
+:is(.sk-theme, .sk-plugins) label:hover span { color: var(--text); }
+:is(.sk-theme, .sk-plugins) :checked + span { background: var(--surface); color: var(--text); font-weight: 600; }
+:is(.sk-theme, .sk-plugins) :focus-visible + span { outline: 2px solid var(--link); }
 
 #footer { position: fixed; inset: auto auto 0 0; z-index: 11; width: var(--sidebar); margin: 0; background: var(--surface); text-align: start; }
 #footer p { max-width: none; padding: 11px 20px 14px; border: 0; border-radius: 0; background: none; color: var(--muted); font-size: 12px; }
@@ -231,9 +233,34 @@ div.share { height: auto; min-height: 172px; margin: 0 16px 16px 0; padding: 16p
 #delete-confirm-dialog input.primary { background: var(--danger); color: #fff; }
 #delete-confirm-dialog::backdrop { background: #000; opacity: .6; }
 
-/* Tools and bookmarklets */
+/* Plugins page. body.plugins and body.tools are only those pages of YOURLS, not the pages plugins add. */
+.sk-plugins { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0; }
+.sk-plugins input[type="search"] { flex: 0 1 280px; min-width: 0; margin: 0; }
+.sk-plugins span { padding: 5px 12px; font-size: 13px; white-space: nowrap; }
+#main_table tbody tr.plugin[hidden] { display: none; }
+body.plugins td.plugin_name { font-weight: 600; }
+body.plugins td.plugin_version { color: var(--muted); }
+body.plugins td.plugin_actions a:not(.button) { display: inline-block; min-width: 104px; padding: 5px 12px; border: 1px solid var(--field-line); border-radius: 6px; color: var(--text); font-size: 13px; font-weight: 600; text-align: center; }
+body.plugins tr.inactive td.plugin_actions a:not(.button) { border-color: var(--link); color: var(--link); }
+body.plugins td.plugin_actions a:not(.button):hover { background: var(--page); text-decoration: none; }
+
+/* Tools page, admin.js makes the cards */
+.sk-card { margin: 0 0 16px; padding: 20px 24px; border-radius: 8px; background: var(--surface); }
+.sk-card > :last-child { margin-bottom: 0; }
+.sk-card details { margin: 16px 0; padding: 10px 16px; border-radius: 6px; background: var(--raised); }
+.sk-card summary { font-weight: 600; cursor: pointer; }
+.sk-copy { font-family: inherit; display: inline-flex; align-items: center; gap: 6px; margin: 0 6px; vertical-align: middle; }
+body.tools main { max-width: 860px; padding: 0; }
+body.tools main span { padding: 0; background: none; font-weight: 600; }
+body.tools main ul:has(> li > h3) { padding: 0; list-style: none; }
+body.tools main :is(pre, p > code:only-child, br + tt) { display: block; margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--raised); }
+body.tools main pre :is(code, tt) { padding: 0; background: none; }
+body.tools table.tblSorter { width: auto; margin: 12px 0; }
+body.tools table.tblSorter tr :is(th, td), body.tools table.tblSorter tr:hover td { padding: 6px 24px 6px 0; background: none !important; }
+
+/* Bookmarklets */
 .sub_wrap { max-width: 760px; text-align: start; }
-a.bookmarklet, a.bookmarklet:link, a.bookmarklet:visited { padding: 8px 12px 8px 36px; border: 1px solid var(--field-line); border-radius: 6px; background-color: light-dark(#fff, #c9ced6); background-position: 9px center; color: #1c2025; }
+a.bookmarklet, a.bookmarklet:link, a.bookmarklet:visited { padding: 8px 12px 8px 40px; border: 1px solid var(--field-line); border-radius: 6px; background-color: var(--raised); background-position: 9px center; color: var(--text); font-weight: 600; cursor: grab; }
 
 /* Statistics */
 #tabs ul#headers, ul.toggle_display { border-color: var(--line); }
@@ -388,6 +415,11 @@ body.login { display: grid; justify-items: center; align-content: center; min-he
 	#main_table td:is(.timestamp, .ip, .plugin_version, .plugin_author) { color: var(--muted); font-size: 13px; }
 	#main_table td.actions { padding-top: 8px; }
 	#main_table td.actions .button { width: 40px !important; height: 40px !important; margin-right: 8px !important; }
+	.sk-plugins > * { flex: 1 1 100% !important; }
+	body.plugins td.plugin_actions a:not(.button) { padding: 9px 16px; }
+	.sk-card { padding: 16px; }
+	body.tools table.tblSorter, body.tools table.tblSorter :is(tbody, tr, th, td) { display: block; }
+	body.tools table.tblSorter thead { display: none; }
 	tr.edit-row input.text { width: 100%; margin: 4px 0 10px !important; }
 	tr.edit-row input.button { margin-left: 0; }
 	#copybox, #sharebox { width: 100%; margin-right: 0; }

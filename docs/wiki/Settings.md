@@ -62,7 +62,7 @@ settings have no effect until you turn it off there. The settings page tells you
 | Text in the empty field, text on the button | Your own words for the form |
 | Let visitors choose their own short link | Adds a field for the last part of the short link |
 | Link to the statistics after shortening | Only shown to people who are allowed to see them. To make statistics public, set `YOURLS_PRIVATE_INFOS` to `false` in `user/config.php` |
-| Show a QR code after shortening | Made in the browser, nothing is sent to another service |
+| Show a QR code after shortening | Made in the browser, nothing is sent to another service. Click it to show it full screen |
 | Show a share button after shortening | Opens the share menu of the device. Needs https and a browser that supports it |
 | Corners | Of the card, the fields and the button |
 | Ask search engines not to show the homepage | Adds `noindex`. Your short links are not affected |

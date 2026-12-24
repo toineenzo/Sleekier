@@ -175,10 +175,13 @@ function sleekier_print_home( array $options, string $mode, array $result, bool 
                 <input type="text" id="shorturl" value="<?= $e( $shorturl ) ?>" aria-label="<?= $e( sleekier__( 'Your short link' ) ) ?>" readonly>
                 <button type="button" id="copy" aria-live="polite" data-copied="<?= $e( sleekier__( 'Copied' ) ) ?>" data-failed="<?= $e( sleekier__( 'Press Ctrl+C' ) ) ?>"><?= $e( sleekier__( 'Copy' ) ) ?></button>
             </div>
-            <?php if ( $options['show_qr'] ): ?><div id="qr" role="img" aria-label="<?= $e( sleekier__( 'QR code of your short link' ) ) ?>" hidden></div><?php endif ?>
+            <?php if ( $options['show_qr'] ): ?>
+            <button type="button" id="qr" aria-label="<?= $e( sleekier__( 'Show the QR code full screen' ) ) ?>" hidden></button>
+            <dialog id="qr-full" aria-label="<?= $e( sleekier__( 'QR code of your short link' ) ) ?>"><form method="dialog"><button aria-label="<?= $e( sleekier__( 'Close' ) ) ?>"></button></form></dialog>
+            <?php endif ?>
             <p class="actions">
                 <?php if ( $options['show_share'] ): ?><button type="button" id="share" class="link" hidden><?= $e( sleekier__( 'Share' ) ) ?></button><?php endif ?>
-                <?php if ( $show_stats ): ?><a href="<?= $e( $shorturl ) ?>+"><?= $e( sleekier__( 'Statistics' ) ) ?></a><?php endif ?>
+                <?php if ( $show_stats ): ?><a href="<?= $e( $shorturl ) ?>+" target="_blank"><?= $e( sleekier__( 'Statistics' ) ) ?></a><?php endif ?>
                 <a href="<?= $e( $home ) ?>"><?= $e( sleekier__( 'Shorten another link' ) ) ?></a>
             </p>
 

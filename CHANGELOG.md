@@ -17,6 +17,10 @@ Numbers like #35 refer to issues and pull requests of the original
 - Plugin Manager can update Sleekier. Before, it said the update succeeded but changed nothing.
 - The title is the first field when you edit a link.
 - The buttons in the list of links are dark in the dark theme.
+- The Plugins page has a search field, a filter for active and inactive plugins, and buttons instead of links.
+- The Tools page shows the bookmarklets first and the explanation below them, and can copy your API token.
+- The homepage opens the statistics in a new tab, shows the QR code full screen when you click it, and has icons on the
+  buttons.
 - The footer says "v3.0.0" instead of "v 3.0.0"
 
 ## 3.0.0 (2026-12-24)

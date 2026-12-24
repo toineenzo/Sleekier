@@ -41,7 +41,7 @@ Text on a colour becomes black or white by itself, whichever is easier to read.
 | --- | --- |
 | Only logged-in users can shorten links | Shows the YOURLS login first |
 | Let visitors choose their own short link | Adds a field for the last part of the short link |
-| Link to the statistics after shortening | Only shown to people who are allowed to see them |
+| Link to the statistics after shortening | Only shown to people who are allowed to see them. To make statistics public, set `YOURLS_PRIVATE_INFOS` to `false` in `user/config.php` |
 | Show a QR code after shortening | Made in the browser, nothing is sent to another service |
 | Show a share button after shortening | Opens the share menu of the device. Needs https and a browser that supports it |
 | Footer links | One per line: `Label \| address`. For example `Privacy \| https://example.com/privacy` or `Mail \| mailto:me@example.com` |

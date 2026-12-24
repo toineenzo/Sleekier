@@ -28,6 +28,7 @@ The first version as Sleekier. The version number is still that of Sleeky 2.6.0.
 - Switch for the statistics link (#105)
 - Cloudflare Turnstile and hCaptcha next to reCAPTCHA (#99)
 - Admin theme that follows the device, and a menu for phones
+- List of supported and tested YOURLS and PHP versions in the README (#78)
 - Style for the delete dialog of YOURLS 1.10 (#154)
 - Automated tests on a real YOURLS install, and a release workflow
 
@@ -39,6 +40,9 @@ The first version as Sleekier. The version number is still that of Sleeky 2.6.0.
 - The form to add links in the admin was replaced by a copy, so fields of other plugins were missing (#25, #53, #63, #111,
   #138)
 - The homepage did not work when YOURLS is installed in a subfolder (#66, #89, #123)
+- The new short link was not always shown (#114)
+- Visitors could not open statistics that are public (#55)
+- Unreadable colours on the Tools page in the dark theme (#76), and share boxes that were cut off (#70)
 - Links without `https://` were refused (#126, #132)
 - Pasted links and keywords were shown in capitals (#48, #115, #157)
 - The copy button did nothing on sites without https (#124)
@@ -50,8 +54,13 @@ The first version as Sleekier. The version number is still that of Sleeky 2.6.0.
 - The homepage form is protected against cross-site request forgery, and the reCAPTCHA action is checked (#161)
 - Everything from settings and visitors is escaped (#161)
 - The captcha secret is never sent to the browser
-- The npm build chain is gone, and with it all known vulnerabilities in its packages (#155, #160 and the Dependabot pull
-  requests)
+- The npm build chain is gone, and with it all known vulnerabilities in its packages (#155, #159, #160 and the Dependabot
+  pull requests)
+
+### Pull requests of Sleeky
+
+Nothing was merged as is, because the files they change no longer exist. What they fix or add is in this version: #48, #154,
+#155, #156, #157, #158, #159, #160, #161 and the Dependabot updates.
 
 ### Not included
 

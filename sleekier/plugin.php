@@ -16,6 +16,7 @@ const SLEEKIER_VERSION = '3.0.0';
 require_once __DIR__ . '/settings.php';
 require_once __DIR__ . '/settings-page.php';
 require_once __DIR__ . '/home.php';
+require_once __DIR__ . '/delete-plugin.php';
 
 /*
  * Output only ever happens inside the hooks of a YOURLS HTML page. Printing anything while the plugin
@@ -98,14 +99,11 @@ function sleekier_logout_link( $new = null ) {
     return '';
 }
 
-// The user and the switch for light, dark or follow the device. admin.js stores that choice in a cookie.
+// The switch for light, dark or follow the device, and the user. admin.js stores that choice in a cookie.
 yourls_add_action( 'admin_menu', 'sleekier_menu_end', 99 );
 function sleekier_menu_end() {
     if ( !sleekier_is_themed() ) return;
 
-    if ( yourls_is_private() && sleekier_logout_link() ) {
-        echo '<li id="admin_menu_logout_link">' . sleekier_logout_link() . '</li>';
-    }
     echo '<li class="sk-theme"><fieldset><legend>' . yourls_esc_html( sleekier__( 'Theme' ) ) . '</legend>';
     foreach ( [ 'auto' => sleekier__( 'Auto' ), 'light' => sleekier__( 'Light' ), 'dark' => sleekier__( 'Dark' ) ] as $theme => $label ) {
         printf(
@@ -117,6 +115,9 @@ function sleekier_menu_end() {
         );
     }
     echo '</fieldset></li>';
+    if ( yourls_is_private() && sleekier_logout_link() ) {
+        echo '<li id="admin_menu_logout_link">' . sleekier_logout_link() . '</li>';
+    }
 }
 
 // Our logo and the mobile menu button. The original header stays in the page, admin.css hides it.

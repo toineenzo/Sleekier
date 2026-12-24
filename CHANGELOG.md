@@ -5,7 +5,7 @@ Numbers like #35 refer to issues and pull requests of the original
 
 ## Unreleased
 
-- The user, a logout button and the theme switch are at the bottom of the menu, above the version. On phones too.
+- The theme switch, the user and a logout button are at the bottom of the menu, above the version. On phones too.
 - Icons on the buttons to shorten, search and clear, and on the menu button on phones
 - Choose the fonts of the homepage and the admin from Google Fonts. The default fonts still come from your own site.
 - More settings for the homepage: logo size, corners, the texts in the field and on the button, and asking search engines
@@ -18,6 +18,7 @@ Numbers like #35 refer to issues and pull requests of the original
 - The title is the first field when you edit a link.
 - The buttons in the list of links are dark in the dark theme.
 - The Plugins page has a search field, a filter for active and inactive plugins, and buttons instead of links.
+- Delete inactive plugins on the Plugins page.
 - The Tools page shows the bookmarklets first and the explanation below them, and can copy your API token.
 - The homepage opens the statistics in a new tab, shows the QR code full screen when you click it, and has icons on the
   buttons.

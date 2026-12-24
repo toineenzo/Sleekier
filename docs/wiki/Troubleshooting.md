@@ -12,6 +12,12 @@ Set **Admin theme** to *Original YOURLS look*. Does the problem stay? Then it is
 plugins one by one. Is it gone? Please [open an issue](https://github.com/toineenzo/Sleekier/issues) with a screenshot and
 the names of your other plugins.
 
+### I can't delete a plugin
+
+The button to delete is only there for inactive plugins, so deactivate it first. It is also missing when your YOURLS is
+public (`YOURLS_PRIVATE` is `false`), because everyone could use it then. If Sleekier says it could not delete the folder,
+the files belong to another user on the server: delete the folder in `user/plugins/` yourself.
+
 ### "This page was open for too long"
 
 The form contains a code that expires after a while and belongs to a cookie. Shorten again. Do you see this every time?

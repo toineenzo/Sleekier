@@ -105,7 +105,7 @@ page="$(settings 'admin_theme=off')"
 hasnt 'theme can be switched off' "$page" 'admin.css'
 has 'without the theme the logout link is the one of YOURLS' "$page" 'Logout</a>)'
 settings >/dev/null
-has 'user and logout button are at the end of the menu' "$(admin "$site/admin/")" 'Logout</a></li><li class="sk-theme">'
+has 'theme switch and user are at the end of the menu' "$(admin "$site/admin/")" '</fieldset></li><li id="admin_menu_logout_link"><span>'
 has 'menu has the theme switch' "$(admin "$site/admin/")" 'value="auto" checked'
 has 'theme picked in the menu is used' "$(curl -sS -b 'sleekier_theme=dark' "$site/admin/")" 'color-scheme:dark;'
 has 'unknown theme in the cookie is ignored' "$(curl -sS -b 'sleekier_theme=red;}' "$site/admin/")" 'color-scheme:light dark;'
@@ -217,6 +217,7 @@ page="$(admin "$site/admin/plugins.php?page=sleekier_settings")"
 has 'notice when index.php is not ours' "$page" 'index.php</a> of Sleekier'
 has 'public YOURLS is explained' "$page" 'because your statistics are public'
 compose exec -T web mv s/index.bak s/index.php
+hasnt 'public YOURLS has no option to delete plugins' "$(admin "$site/admin/plugins.php")" 'id="sk-delete"'
 has 'homepage works on a public YOURLS' "$(shorten 'https://example.com/twelve')" '+" target="_blank">Statistics</a>'
 config "s/PRIVATE', false/PRIVATE', true/; s/LANG', ''/LANG', 'nl_BE'/"
 page="$(visitor "$site/")"
@@ -231,6 +232,30 @@ echo '--- the rest of YOURLS'
 settings >/dev/null
 api="$(curl -sS "$site/yourls-api.php?username=admin&password=admin&action=stats&format=json&filter=top&limit=1")"
 if [ "${api:0:1}" = '{' ]; then pass 'API answers with clean JSON'; else fail "API answer: ${api:0:200}"; fi
+remove() { admin -L --form-string "nonce=${2-$(nonce "$(admin "$site/admin/plugins.php" | sed -n '/id="sk-delete"/,$p')")}" --form-string "sk-delete=$1" "$site/admin/plugins.php"; }
+there() { compose exec -T web test -e "s/user/$1"; }
+compose exec -T web sh -c 'cd s/user/plugins && mkdir -p sample-page/sub/.hidden && touch sample-page/sub/.hidden/file && ln -s ../random-bg sample-page/link && ln -s random-bg linked'
+has 'deleting a plugin needs a nonce' "$(remove sample-page wrong)" 'Unauthorized action or expired link'
+has 'active plugin is not deleted' "$(remove sleekier)" 'Deactivate the plugin before'
+for name in ../plugins/sample-page ../sleekier . '' sample-page/sub; do has "folder '$name' is not deleted" "$(remove "$name")" 'This plugin does not exist'; done
+has 'linked plugin is not deleted' "$(remove linked)" 'Could not delete user/plugins/linked'
+compose exec -T web sh -c 'chown root s/user/plugins/sample-page/sub && chmod 755 s/user/plugins/sample-page/sub'
+has 'plugin of another user is not deleted' "$(remove sample-page)" 'Could not delete user/plugins/sample-page'
+if there plugins/sample-page/plugin.php && there plugins/sample-page/link; then pass 'refused plugin is still complete'; else fail 'refused plugin is damaged'; fi
+compose exec -T web chown -R www-data s/user/plugins/sample-page/sub
+compose exec -T web sh -c 'mkdir s/user/plugins/roles && cat >s/user/plugins/roles/plugin.php' <<'PHP'
+<?php
+/* Plugin Name: Roles. Sends someone away without ending the request, like AuthMgrPlus */
+yourls_add_action( 'auth_successful', function () { if ( isset( $_COOKIE['deny'] ) ) yourls_redirect( yourls_admin_url(), 302 ); } );
+PHP
+token="$(nonce "$(admin "$site/admin/plugins.php" | sed -n '/id="sk-delete"/,$p')")"
+activate="$(admin "$site/admin/plugins.php" | grep -oE "plugins\.php\?[^'\"]*action=activate[^'\"]*plugin=roles[^'\"]*" | head -1 | sed 's/&#038;/\&/g; s/&amp;/\&/g')"
+has 'plugin with roles activates' "$(admin -L "$site/admin/$activate")" 'Plugin has been activated'
+admin -o /dev/null -b deny=1 --form-string "nonce=$token" --form-string sk-delete=sample-page "$site/admin/plugins.php"
+if there plugins/sample-page/plugin.php; then pass 'user without the right role cannot delete'; else fail 'user without the right role deleted a plugin'; fi
+has 'inactive plugin is deleted' "$(remove sample-page)" 'The plugin is deleted.'
+if ! there plugins/sample-page && there plugins/random-bg/plugin.php && there plugins/sleekier/plugin.php; then pass 'only that plugin is gone'; else fail 'wrong files deleted'; fi
+compose exec -T web rm s/user/plugins/linked
 edit="$(admin "$site/admin/" | sed 's/&amp;/\&/g' | grep -oE "admin-ajax\.php\?[^\"' ]*action=edit&[^\"' ]*" | head -1)"
 has 'title is the first field when editing a link' "$(admin "$site/admin/${edit/action=edit/action=edit_display}")" 'class=\"edit-row\"><strong>Title<'
 has 'statistics page works' "$(admin "$site/first+")" 'assets/admin.css'

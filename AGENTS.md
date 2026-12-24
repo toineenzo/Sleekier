@@ -14,6 +14,7 @@ Manager for YOURLS updates from the source code and doesn't look deeper.
 | `sleekier/plugin.php` | Plugin header and all hooks into the admin |
 | `sleekier/settings.php` | List of settings, validation, storage, uploads, import of old Sleeky settings |
 | `sleekier/settings-page.php` | The settings form |
+| `sleekier/delete-plugin.php` | Deleting plugins on the Plugins page |
 | `sleekier/home.php` | Homepage: modes, shortening, captcha, HTML |
 | `sleekier/assets/` | CSS, JavaScript, fonts, logos. `qrcode.js` is third-party, don't edit it |
 | `sleekier/languages/` | Translations, one PHP array per language |

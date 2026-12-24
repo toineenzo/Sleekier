@@ -150,6 +150,25 @@ if (plugins.length) {
 	table.before(bar);
 	table.after(nothing);
 	document.querySelector('#toggle_plugins')?.style.setProperty('display', 'none');
+
+	// Only there for someone who may delete plugins, see delete-plugin.php
+	const dialog = document.querySelector('#sk-delete');
+	for (const row of dialog ? plugins.filter((plugin) => plugin.classList.contains('inactive')) : []) {
+		const folder = new URL(row.querySelector('.plugin_actions a').href).searchParams.get('plugin');
+		const name = row.querySelector('.plugin_name').textContent;
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.className = 'sk-trash';
+		button.title = dialog.querySelector('.sk-danger').textContent;
+		button.ariaLabel = `${button.title}: ${name}`;
+		button.addEventListener('click', () => {
+			dialog.querySelector('[name="sk-delete"]').value = folder;
+			dialog.querySelector('strong').textContent = name;
+			dialog.querySelector('code').textContent = `user/plugins/${folder}`;
+			dialog.showModal();
+		});
+		row.querySelector('.plugin_actions').append(button);
+	}
 }
 
 // Tools page: a card per chapter, with the bookmarklets themselves above the long explanation

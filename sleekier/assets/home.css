@@ -73,7 +73,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 	transition: background-color .15s;
 }
 /* The icons of the admin, see admin.css: number 0 is a link, 14 is copy */
-.row button::before { content: ""; flex: none; width: 18px; height: 18px; background: currentcolor; mask: url(img/icons.svg?15) calc(var(--i, 0) * -18px) 0 / 270px 18px; }
+.row button::before { content: ""; flex: none; width: 18px; height: 18px; background: currentcolor; mask: url(img/icons.svg?16) calc(var(--i, 0) * -18px) 0 / 288px 18px; }
 #copy { --i: 14; }
 .row button:hover { background: color-mix(in srgb, var(--accent) 85%, var(--on-card)); }
 

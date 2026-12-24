@@ -74,7 +74,7 @@ function sleekier_fields(): array {
             'home_image'  => [ 'type' => 'image', 'label' => sleekier__( 'Homepage background image' ), 'default' => '' ],
         ],
         'Fonts' => [
-            'home_font'    => [ 'type' => 'font', 'label' => sleekier__( 'Homepage text' ), 'default' => '', 'placeholder' => 'Open Sans', 'help' => sleekier__( 'Choose one from the list or enter any name on fonts.google.com. Browsers then load it from Google, which sees the IP address of your visitors. The default fonts come from your own site.' ) ],
+            'home_font'    => [ 'type' => 'font', 'label' => sleekier__( 'Homepage' ), 'default' => '', 'placeholder' => 'Open Sans', 'help' => sleekier__( 'Choose one from the list or enter any name on fonts.google.com. Browsers then load it from Google, which sees the IP address of your visitors. The default fonts come from your own site.' ) ],
             'heading_font' => [ 'type' => 'font', 'label' => sleekier__( 'Homepage titles and buttons' ), 'default' => '', 'placeholder' => 'Montserrat' ],
             'admin_font'   => [ 'type' => 'font', 'label' => sleekier__( 'Admin and login' ), 'default' => '', 'placeholder' => 'Open Sans' ],
         ],

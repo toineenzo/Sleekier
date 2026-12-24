@@ -7,7 +7,6 @@
 ## Install
 
 1. Download `sleekier-….zip` of the [latest release](https://github.com/toineenzo/Sleekier/releases/latest) and unpack it.
-   Unpack it.
 2. Copy `index.php` and the `user` folder into the folder where YOURLS is installed, the one that contains
    `yourls-loader.php`. Choose *merge* if your program asks what to do with the existing `user` folder.
 3. Log in to the YOURLS admin, open **Manage Plugins** and click **Activate** next to Sleekier.
@@ -52,7 +51,11 @@ French (`fr_FR`) and Spanish (`es_ES`). The rest of the admin is translated by t
 
 ## Update
 
-Repeat steps 1 and 2 and replace the existing files. Your settings are in the database and stay.
+Repeat steps 1 and 2 and replace the existing files. Your settings are in the database and your uploaded images in
+`user/sleekier/`, outside the plugin folder. Both stay.
+
+You can also upload the new `sleekier-plugin-….zip` in Plugin Manager. It switches Sleekier off while doing so, so activate
+it again afterwards. Until then the homepage says it is unavailable.
 
 ## Remove
 

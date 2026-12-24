@@ -122,7 +122,7 @@ page="$(visitor "$site/")"
 has 'homepage uses the chosen fonts' "$page" "--font:'Lora';--heading-font:'Rock 3D'}"
 has 'fonts are loaded from Google' "$page" 'css?family=Lora:300,400,600,700%7CRock+3D:300,400,600,700'
 page="$(settings "home_font=x'}</style><script>alert(1)</script>" 'admin_font=No Such Font')"
-has 'invalid font name is refused' "$page" 'Homepage text: Google Fonts does not have this one'
+has 'invalid font name is refused' "$page" 'Homepage: Google Fonts does not have this one'
 has 'font that Google does not have is refused' "$page" 'Admin and login: Google Fonts does not have this one'
 settings 'noindex=1' 'button_text="><script>alert(1)</script>' 'corners=20px' >/dev/null
 page="$(visitor "$site/")"

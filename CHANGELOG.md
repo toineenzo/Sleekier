@@ -12,6 +12,8 @@ Numbers like #35 refer to issues and pull requests of the original
   not to show it
 - Sleekier speaks Dutch, German, French and Spanish. It follows `YOURLS_LANG` and leaves the translation of YOURLS alone.
 - Releases have a second ZIP with only the plugin, for Plugin Manager
+- Tested with 49 other plugins. Plugin Manager is readable in the dark theme, wide pages of plugins fit on a phone, and all
+  types of fields and buttons of plugins follow the theme.
 - Plugin Manager can update Sleekier. Before, it said the update succeeded but changed nothing.
 - The footer says "v3.0.0" instead of "v 3.0.0"
 

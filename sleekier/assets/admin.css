@@ -100,7 +100,7 @@ ul#admin_menu #admin_menu_logout_link a { gap: 6px; padding: 6px 10px; border: 1
 #footer p a { padding: 0; background: none; color: inherit; text-decoration: underline; }
 
 /* Form controls */
-input.text, input[type="text"], input[type="password"], input[type="file"], select, textarea {
+input.text, input:is([type="text"], [type="password"], [type="file"], [type="url"], [type="email"], [type="number"], [type="search"], [type="tel"], [type="date"]), select, textarea {
 	min-height: 36px;
 	margin: 2px;
 	padding: 6px 10px;
@@ -113,7 +113,8 @@ input.text, input[type="text"], input[type="password"], input[type="file"], sele
 input.text:focus, textarea:focus { margin: 2px; border: 1px solid var(--link); }
 input[type="file"] { border-color: var(--line); }
 ::file-selector-button { border: 1px solid var(--field-line); border-radius: 4px; background: var(--raised); color: var(--text); font: inherit; }
-input.button, input.primary {
+/* Plugins also use buttons without a class, :where() lets their own style win */
+input.button, input.primary, :where(#wrap input[type="submit"]:not([class]), #wrap button:is(:not([class]), .button)) {
 	min-height: 36px;
 	padding: 6px 16px;
 	border: 1px solid var(--field-line);
@@ -124,7 +125,7 @@ input.button, input.primary {
 	font-weight: 600;
 }
 input.button:hover { background: var(--raised); }
-input.primary, #add-button, .login input.button { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+input.primary, #add-button, .login input.button, :where(#wrap button.button.primary) { border-color: transparent; background: var(--accent); color: var(--on-accent); }
 input.primary:hover, #add-button:hover, .login input.button:hover { background: color-mix(in srgb, var(--accent), #000 15%); }
 #add-button.disabled, #add-button.loading { border-color: transparent; background-color: var(--raised); color: var(--muted); }
 
@@ -280,6 +281,37 @@ a.bookmarklet, a.bookmarklet:link, a.bookmarklet:visited { padding: 8px 12px 8px
 }
 #main_table a.button_lfp_add { width: 32px !important; height: 32px !important; margin: 0 4px 0 0 !important; border-radius: 6px !important; }
 
+/* Plugin Manager, https://github.com/gioxx/YOURLS-PluginManager: the same. Its white boxes are not in its variables. */
+#wrap {
+	--ypm-fg: var(--text);
+	--ypm-fg-muted: var(--muted);
+	--ypm-fg-faint: var(--muted);
+	--ypm-link: var(--link);
+	--ypm-link-strong: var(--link);
+	--ypm-bg: var(--surface);
+	--ypm-bg-soft: var(--surface);
+	--ypm-bg-section: var(--surface);
+	--ypm-bg-row-odd: var(--surface);
+	--ypm-bg-row-even: var(--surface);
+	--ypm-border: var(--line);
+	--ypm-border-strong: var(--line);
+	--ypm-input-border: var(--field-line);
+	--ypm-success-bg: light-dark(#eafaf0, #1d2f1f);
+	--ypm-error-bg: light-dark(#fbeaea, #3a1f1c);
+	--ypm-warn-bg: light-dark(#fff8e9, #332a17);
+	--ypm-warn-text: light-dark(#5c3b00, #f0c060);
+}
+#wrap :is(.form-section, .ypm-installed-header, .ypm-installed-meta-times, .ypm-modal-dialog, .ypm-modal-plugin-line, .ypm-table-infobox) { border-color: var(--line); background: var(--surface); color: var(--text); }
+#wrap :is(.ypm-help-text, .ypm-modal-help, .ypm-actions-legend) { color: var(--muted); }
+#wrap :is(.ypm-modal-dialog h3, .ypm-table-infobox-title) { color: var(--text); }
+#wrap .ypm-drawer-toggle { border-color: var(--line); background: var(--raised); color: var(--text); }
+#wrap .ypm-drawer-toggle.is-active { border-color: var(--link); }
+#wrap :is(.ypm-panel-main .button, .ypm-installed-actions .button, .ypm-modal-actions .button, #github-token-form .button, #ypm-links-per-page-form .button, .ypm-icon-button) { border-color: var(--field-line) !important; background: var(--surface) !important; color: var(--text) !important; }
+#wrap :is(.ypm-panel-main .button, .ypm-installed-actions .button, .ypm-modal-actions .button, #github-token-form .button, #ypm-links-per-page-form .button, .ypm-icon-button):hover { background: var(--raised) !important; }
+
+/* Popular Clicks Extended: light rows under light text */
+#wrap .vaughany-pce-table tr:nth-child(odd) { background: var(--raised); }
+
 /* Login */
 body.login { display: grid; justify-items: center; align-content: center; min-height: 100vh; padding: 24px 16px; }
 .login #wrap { width: 100%; max-width: 360px; margin: 0; padding: 0; }
@@ -314,7 +346,9 @@ body.login { display: grid; justify-items: center; align-content: center; min-he
 .sk-settings form:has([data-field="captcha"] [value="none"]:checked) :is([data-field="captcha_site_key"], [data-field="captcha_secret"]) { display: none; }
 
 @media (max-width: 900px) {
-	#wrap { margin: 0; padding: calc(var(--bar) + 20px) 16px 32px; }
+	/* Wide tables of plugins scroll inside the page */
+	#wrap { margin: 0; padding: calc(var(--bar) + 20px) 16px 32px; overflow-x: auto; }
+	#wrap :is(input, select, textarea) { max-width: 100%; }
 	.sk-brand { width: 100%; justify-content: space-between; }
 	.sk-menu { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid currentcolor; border-radius: 6px; background: none; color: var(--on-accent); font: 600 14px var(--font, "Open Sans"), system-ui, sans-serif; cursor: pointer; }
 	.sk-menu:focus-visible { outline-color: var(--on-accent); }

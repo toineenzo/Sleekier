@@ -34,7 +34,7 @@ Text on a colour becomes black or white by itself, whichever is easier to read.
 
 | Setting | What it does |
 | --- | --- |
-| Homepage text | Everything on the homepage, except titles and buttons |
+| Homepage | Everything on the homepage, except titles and buttons |
 | Homepage titles and buttons | |
 | Admin and login | |
 

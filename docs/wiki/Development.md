@@ -16,6 +16,6 @@ Then open <http://localhost:8099/s/> and log in with `admin` / `admin`.
 | Workflow | When | What |
 | --- | --- | --- |
 | CI | Pull requests, `main`, and weekly with the newest YOURLS | Syntax check and all tests on PHP 8.1 and 8.6 |
-| Release | A tag like `v2.7.0` | Checks the version, tests, and publishes a ZIP |
+| Release | A tag like `v3.1.0` | Checks the version, tests, and publishes a ZIP |
 | Wiki | Changes in `docs/wiki` on `main` | Updates this wiki |
 | Dependabot | Monthly | Updates for the workflows and test images |

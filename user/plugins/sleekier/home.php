@@ -93,11 +93,20 @@ function sleekier_shorten( array $options, string $action ): array {
             . ( $allowed === '' ? 'Try lowercase letters and numbers.' : "This would work: $allowed" ) ];
     }
 
+    // Without this, YOURLS ends in an error page when someone shortens links faster than YOURLS_FLOOD_DELAY_SECONDS
+    yourls_add_action( 'ip_flood', function () {
+        throw new OverflowException( 'That was fast! Wait ' . yourls_get_flood_delay() . ' seconds between two links and try again.' );
+    } );
+
     // Two visitors at the same moment can get the same next keyword, YOURLS then gives up: take the one after it
     $tries = 0;
     do {
-        $return = yourls_add_new_link( $url, $keyword );
-        $clash  = ( $return['code'] ?? '' ) === 'error:concurrency';
+        try {
+            $return = yourls_add_new_link( $url, $keyword );
+        } catch ( OverflowException $e ) {
+            return [ 'error' => $e->getMessage() ];
+        }
+        $clash = ( $return['code'] ?? '' ) === 'error:concurrency';
     } while ( $clash && ++$tries < 10 );
 
     // An already shortened link counts as an error in YOURLS, but it does come with its short link
@@ -137,9 +146,7 @@ function sleekier_print_home( array $options, string $mode, array $result, bool 
     $captcha  = $form ? $options['captcha'] : 'none';
     $on_card  = sleekier_ink( $options['home_card'] );
 
-    // Same rule as YOURLS: private statistics are for logged-in users
-    $private_stats = defined( 'YOURLS_PRIVATE' ) && YOURLS_PRIVATE && ( !defined( 'YOURLS_PRIVATE_INFOS' ) || YOURLS_PRIVATE_INFOS );
-    $show_stats    = $options['show_stats'] && ( $logged_in || !$private_stats );
+    $show_stats = $options['show_stats'] && ( $logged_in || !sleekier_stats_are_private() );
     ?>
 <!DOCTYPE html>
 <html lang="en">

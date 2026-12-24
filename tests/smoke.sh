@@ -102,6 +102,13 @@ has 'admin has the theme' "$(admin "$site/admin/")" 'assets/admin.css'
 has 'tools page works' "$(admin "$site/admin/tools.php")" 'assets/admin.css'
 has 'login page has the theme' "$(visitor "$site/admin/")" 'assets/admin.css'
 hasnt 'theme can be switched off' "$(settings 'admin_theme=off')" 'admin.css'
+settings >/dev/null
+has 'menu has the theme switch' "$(admin "$site/admin/")" 'value="auto" checked'
+has 'theme picked in the menu is used' "$(curl -sS -b 'sleekier_theme=dark' "$site/admin/")" 'color-scheme:dark;'
+has 'unknown theme in the cookie is ignored' "$(curl -sS -b 'sleekier_theme=red;}' "$site/admin/")" 'color-scheme:light dark;'
+printf 'localhost\tFALSE\t/\tFALSE\t0\tsleekier_theme\tdark\n' >>"$tmp/admin"
+has 'menu shows the picked theme' "$(admin "$site/admin/")" 'value="dark" checked'
+hasnt 'saving another theme replaces the picked one' "$(settings 'admin_theme=light')" 'value="dark" checked'
 page="$(settings 'accent=red;}</style><script>alert(1)</script>' 'site_name=Kept')"
 has 'invalid colour is refused' "$page" 'Accent: this value is not valid.'
 has 'the other fields are still saved' "$page" 'value="Kept"'
@@ -175,6 +182,25 @@ settings 'captcha=turnstile' 'captcha_site_key=1x00000000000000000000AA' 'captch
 has 'Turnstile lets a human through' "$(shorten 'https://example.com/eight' '' 'cf-turnstile-response=XXXX.DUMMY.TOKEN.XXXX')" 'id="shorturl"'
 settings 'captcha=turnstile' 'captcha_site_key=1x00000000000000000000AA' 'captcha_secret=2x0000000000000000000000000000000AA' >/dev/null
 has 'Turnstile stops a bot' "$(shorten 'https://example.com/nine' '' 'cf-turnstile-response=XXXX.DUMMY.TOKEN.XXXX')" 'spam check did not succeed'
+
+echo '--- other settings in config.php'
+config() { compose exec -T web sed -i "$1" s/user/config.php; sleep 3; } # PHP looks for changed files every 2 seconds
+settings >/dev/null
+page="$(admin "$site/admin/plugins.php?page=sleekier_settings")"
+has 'private YOURLS is explained' "$page" 'even though your YOURLS is private'
+hasnt 'no notice when the homepage is ours' "$page" 'have no effect'
+config "s/SECONDS', 0/SECONDS', 60/; \$ a function lfp_get_global() { return [ 'enabled' => true ]; }"
+shorten 'https://example.com/ten' >/dev/null
+has 'flood limit gives a message on the homepage' "$(shorten 'https://example.com/eleven')" 'Wait 60 seconds'
+has 'notice when Link Front Page has the homepage' "$(admin "$site/admin/plugins.php?page=sleekier_settings")" 'comes from the plugin Link Front Page'
+compose exec -T web mv s/index.php s/index.bak
+config "s/SECONDS', 60/SECONDS', 0/; s/PRIVATE', true/PRIVATE', false/; /lfp_get_global/d"
+page="$(admin "$site/admin/plugins.php?page=sleekier_settings")"
+has 'notice when index.php is not ours' "$page" 'copy <code>index.php</code>'
+has 'public YOURLS is explained' "$page" 'because your statistics are public'
+compose exec -T web mv s/index.bak s/index.php
+has 'homepage works on a public YOURLS' "$(shorten 'https://example.com/twelve')" '+">Statistics</a>'
+config "s/PRIVATE', false/PRIVATE', true/"
 
 echo '--- the rest of YOURLS'
 settings >/dev/null

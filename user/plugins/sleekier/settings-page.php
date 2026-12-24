@@ -18,7 +18,13 @@ function sleekier_handle_settings_form() {
     }
 
     yourls_verify_nonce( 'sleekier_settings' );
+    $theme  = sleekier_options()['admin_theme'];
     $errors = sleekier_save( $_POST, $_FILES );
+    // Or the choice made in the menu hides what was just saved
+    if ( sleekier_options()['admin_theme'] !== $theme ) {
+        yourls_setcookie( 'sleekier_theme', '', 1, '/', '', yourls_is_ssl(), false );
+        unset( $_COOKIE['sleekier_theme'] );
+    }
     if ( !$errors ) {
         yourls_redirect( yourls_admin_url( 'plugins.php?page=sleekier_settings&saved=1' ), 303 );
         exit;
@@ -50,12 +56,29 @@ function sleekier_settings_page() {
     yourls_nonce_field( 'sleekier_settings' );
     foreach ( sleekier_fields() as $section => $fields ) {
         echo '<fieldset><legend>' . yourls_esc_html( $section ) . '</legend>';
+        if ( $section === 'Homepage' && ( $notice = sleekier_home_notice() ) !== '' ) {
+            echo '<p class="sk-message">' . $notice . '</p>';
+        }
         foreach ( $fields as $key => $field ) {
             sleekier_print_field( $key, $field, $options[ $key ] );
         }
         echo '</fieldset>';
     }
     echo '<p><input type="submit" class="button primary" value="Save settings"></p></form></main>';
+}
+
+/** HTML that tells why the homepage settings have no effect on this site, or ''. */
+function sleekier_home_notice(): string {
+    // https://github.com/toineenzo/YOURLS-Link-Front-Page answers before our index.php gets its turn
+    if ( function_exists( 'lfp_get_global' ) && !empty( lfp_get_global()['enabled'] ) ) {
+        return 'Your homepage now comes from the plugin Link Front Page, so these settings have no effect. To use them, turn off <strong>Link Front Page is on</strong> in <a href="'
+            . yourls_esc_attr( yourls_admin_url( 'plugins.php?page=lfp' ) ) . '">its settings</a>.';
+    }
+    if ( !str_contains( (string) @file_get_contents( YOURLS_ABSPATH . '/index.php' ), 'sleekier_home' ) ) {
+        return 'Your homepage is not the one of Sleekier, so these settings have no effect. To use them, copy <code>index.php</code> of Sleekier to <code>'
+            . yourls_esc_html( YOURLS_ABSPATH ) . '</code>.';
+    }
+    return '';
 }
 
 function sleekier_print_field( string $key, array $field, string $value ) {

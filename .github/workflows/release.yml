@@ -1,4 +1,4 @@
-# Push a tag like v2.7.0 to publish a release. The tag has to match the version in plugin.php.
+# Push a tag like v3.1.0 to publish a release. The tag has to match the version in plugin.php and a title in CHANGELOG.md.
 name: Release
 
 on:
@@ -25,10 +25,15 @@ jobs:
           grep -qxF "Version: ${TAG#v}" user/plugins/sleekier/plugin.php
           grep -qF "const SLEEKIER_VERSION = '${TAG#v}';" user/plugins/sleekier/plugin.php
 
+      - name: Release notes from the changelog
+        run: |
+          awk -v version="${TAG#v}" '/^## /{found = $2 == version; next} found' CHANGELOG.md > notes.md
+          grep -q . notes.md
+
       - name: Smoke test
         run: tests/smoke.sh
 
       - name: Publish
         run: |
           zip -r "sleekier-${TAG#v}.zip" index.php user LICENSE.md
-          gh release create "$TAG" "sleekier-${TAG#v}.zip" --verify-tag --generate-notes --title "Sleekier ${TAG#v}"
+          gh release create "$TAG" "sleekier-${TAG#v}.zip" --verify-tag --notes-file notes.md --title "Sleekier ${TAG#v}"

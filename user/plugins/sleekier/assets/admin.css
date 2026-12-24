@@ -48,11 +48,40 @@ nav[role="navigation"] { position: fixed; inset: var(--bar) auto 0 0; z-index: 1
 ul#admin_menu, ul#admin_menu ul { margin: 0; padding: 0; list-style: none; font-size: 14px; }
 ul#admin_menu { min-height: 0; padding: 12px 0; }
 ul#admin_menu li, ul#admin_menu li:hover { padding: 0; list-style: none; color: var(--muted); }
-ul#admin_menu li > a { display: block; padding: 8px 20px; color: var(--text); }
+ul#admin_menu li > a { display: flex; align-items: center; gap: 10px; padding: 8px 20px; color: var(--text); }
 ul#admin_menu li > a:hover { background: var(--raised); text-decoration: none; }
-ul#admin_menu .admin_menu_sublevel > a { padding-left: 36px; color: var(--muted); }
-ul#admin_menu #admin_menu_logout_link { padding: 8px 20px 16px; overflow-wrap: anywhere; }
+ul#admin_menu .admin_menu_sublevel > a { padding-left: 48px; color: var(--muted); }
+ul#admin_menu #admin_menu_logout_link { position: relative; padding: 8px 20px 16px 48px; overflow-wrap: anywhere; }
 ul#admin_menu #admin_menu_logout_link a { display: inline; padding: 0; color: var(--link); }
+
+/* Icons: icons.svg is one row of them, --i is the place in that row. Links of other plugins get the plug. */
+#admin_menu_logout_link::before, .admin_menu_toplevel > a::before, #admin_menu_help_link > a::before, .sk-theme span::before, .sk-filters summary::before {
+	content: "";
+	flex: none;
+	width: 18px;
+	height: 18px;
+	background: currentcolor;
+	mask: url(img/icons.svg) calc(var(--i, 2) * -18px) 0 / 180px 18px;
+}
+#admin_menu_logout_link::before { --i: 8; position: absolute; left: 20px; top: 10px; }
+#admin_menu_admin_link { --i: 0; }
+#admin_menu_tools_link { --i: 1; }
+#admin_menu_homepage_link { --i: 3; }
+#admin_menu_help_link { --i: 4; }
+.sk-theme [value="light"] + span { --i: 5; }
+.sk-theme [value="dark"] + span { --i: 6; }
+.sk-theme [value="auto"] + span { --i: 7; }
+.sk-filters summary { --i: 9; }
+
+/* Light, dark or follow the device */
+.sk-theme fieldset { display: flex; margin: 16px 20px 0; padding: 3px; border: 0; border-radius: 8px; background: var(--raised); }
+.sk-theme legend { position: absolute; clip-path: inset(50%); }
+.sk-theme label { flex: 1; cursor: pointer; }
+.sk-theme input { position: absolute; opacity: 0; }
+.sk-theme span { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 6px; color: var(--muted); font-size: 12px; }
+.sk-theme label:hover span { color: var(--text); }
+.sk-theme :checked + span { background: var(--surface); color: var(--text); font-weight: 600; }
+.sk-theme :focus-visible + span { outline: 2px solid var(--link); }
 
 #footer { position: fixed; inset: auto auto 0 0; z-index: 11; width: var(--sidebar); margin: 0; background: var(--surface); text-align: start; }
 #footer p { max-width: none; padding: 14px 20px; border: 0; border-radius: 0; background: none; color: var(--muted); font-size: 12px; }
@@ -115,21 +144,33 @@ body.desktop tr.plugin td.plugin_desc small { visibility: visible; color: var(--
 /* Row buttons: always visible, YOURLS only shows them on hover, which touch screens don't have */
 body.desktop td.actions .button, td.actions .button { width: 32px; height: 32px; margin: 0 4px 0 0; border: 0; border-radius: 6px; background-color: light-dark(#e6eaf0, #c9ced6); background-size: 16px; opacity: 1; pointer-events: auto; }
 td.actions { white-space: nowrap; }
-#main_table td.actions { min-width: 172px; }
+#main_table td.actions .button { float: none; display: inline-block; vertical-align: middle; }
 tr.edit-row input, tr.edit-row input:focus { margin-left: 6px; }
 body td.actions .button:hover { background-color: light-dark(#d2d9e3, #fff); }
-td.actions .button.disabled, td.actions .button.loading { opacity: .5; }
+body.desktop td.actions .button.disabled, td.actions .button.disabled { opacity: .5; cursor: default; }
+/* Their icon comes from sleekier_admin_head() */
+td.actions .button.disabled:not(.loading) { background-position: center; background-repeat: no-repeat; }
 body.desktop td.actions a, body.desktop td.actions input { opacity: 1; pointer-events: auto; }
 
-#filter_form { max-width: none; }
-#filter_options { line-height: 2.8; }
-#filter_buttons { float: none; margin-top: 8px; }
-#pagination { width: auto; }
-.navigation .nav_link a, .navigation .nav_current { min-width: 32px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+/* Filters above the table, admin.js moves them there */
+.sk-filters { margin: 16px 0; padding: 16px 20px; border-radius: 8px; background: var(--surface); }
+.sk-filters summary { display: none; }
+#filter_form { float: none; max-width: none; }
+#filter_options { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 28px; }
+.sk-filter { position: relative; display: flex; align-items: center; gap: 6px; padding-top: 24px; }
+.sk-filter > span:first-child { position: absolute; top: 0; white-space: nowrap; color: var(--muted); font-size: 13px; }
+.sk-filter :is(input, select), .sk-filter input.text:focus { margin: 0; }
+#filter_buttons { float: none; }
+.sk-rows { float: left; display: flex; align-items: center; gap: 4px; }
+.sk-rows input { width: 56px; text-align: center; }
+.navigation .nav_total { display: inline; margin: 0 8px 0 0; color: var(--muted); }
+#pagination { width: auto; line-height: 36px; }
+.navigation .nav_link a, .navigation .nav_current { min-width: 32px; padding: 4px 8px; line-height: 26px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
 .navigation .nav_current { border: 0; background: var(--accent); color: var(--on-accent); }
 .navigation .nav_link a:hover { border-color: var(--line); background: var(--raised); }
 
 /* Date picker */
+.datepicker { margin-top: 16px; }
 .datepicker, .datepicker th, .datepicker tfoot td, .datepicker tbody td { border-color: var(--line); background: var(--surface); color: var(--text); }
 .datepicker tbody td.date.over { background: var(--raised); }
 .datepicker tbody td.date.chosen { background: var(--accent); color: var(--on-accent); }
@@ -143,6 +184,8 @@ div.share { height: auto; min-height: 172px; margin: 0 16px 16px 0; padding: 16p
 #origlink { vertical-align: bottom; }
 #charcount { color: var(--muted); }
 #share_links a { color: var(--link); }
+#share_links #share_tw, #share_links #share_fb { padding-left: 24px; background-size: auto 16px; }
+#share_tw { background-image: url(img/x.svg); }
 
 /* Messages */
 .notice, .sk-message { width: auto; margin: 0 0 16px; padding: 12px 16px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
@@ -180,8 +223,44 @@ a.bookmarklet, a.bookmarklet:link, a.bookmarklet:visited { padding: 8px 12px 8px
 .tab td { padding-right: 16px; vertical-align: top; }
 #historical_clicks li { background: none !important; }
 #historical_clicks li:hover { background: var(--raised) !important; }
-/* Google Charts always draws dark text */
-.tab [id^="visualization_"] { border-radius: 6px; background: #fff; }
+/* Google draws the charts for a white page, in fixed colours. Transparent and not none, or hovering stops working. */
+[id^="visualization_"] rect[fill="#ffffff"] { fill: transparent; }
+[id^="visualization_"] rect:is([fill="#cccccc"], [fill="#ebebeb"]) { fill: var(--line); }
+[id^="visualization_"] rect[fill="#333333"] { fill: var(--muted); }
+[id^="visualization_"] path:is([fill="#ffffff"], [fill="#f5f5f5"], [fill^="url("]) { fill: var(--raised); }
+[id^="visualization_"] path:is([stroke="#dddddd"], [stroke="#cccccc"]) { stroke: var(--line); }
+[id^="visualization_"] path[stroke="#ffffff"], [id^="visualization_"] text[stroke="#ffffff"] { stroke: var(--surface); }
+[id^="visualization_"] circle[stroke="#000000"] { stroke: var(--text); }
+[id^="visualization_"] text { fill: var(--text); }
+/* Labels on the light blue slices of a pie */
+[id^="visualization_"] text[fill="#ffffff"] { fill: #0b1a26; }
+
+/* Link Front Page, https://github.com/toineenzo/YOURLS-Link-Front-Page: give its settings our colours */
+#wrap #lfp-admin {
+	--a-fg: var(--text);
+	--a-muted: var(--muted);
+	--a-surface: var(--surface);
+	--a-sunken: var(--raised);
+	--a-input: var(--surface);
+	--a-border: var(--line);
+	--a-border-strong: var(--field-line);
+	--a-accent: var(--link);
+	--a-accent-hover: color-mix(in srgb, var(--link), var(--text) 25%);
+	--a-accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
+	--a-on-accent: light-dark(#fff, #0d0d0d);
+	--a-danger: light-dark(#b3261e, #ff7a6e);
+	--a-danger-soft: light-dark(#fdecea, #3a1f1c);
+	--a-success: light-dark(#2e7d32, #7fcf86);
+	--a-success-soft: light-dark(#e8f5e9, #1d2f1f);
+	--a-warn: light-dark(#8a5a00, #f0c060);
+	--a-warn-soft: light-dark(#fff4dc, #332a17);
+	--a-radius: 6px;
+	--a-radius-lg: 8px;
+	--a-ctrl-h: 36px;
+	margin: 0;
+	font-size: 14px;
+}
+#main_table a.button_lfp_add { width: 32px !important; height: 32px !important; margin: 0 4px 0 0 !important; border-radius: 6px !important; }
 
 /* Login */
 body.login { display: grid; justify-items: center; align-content: center; min-height: 100vh; padding: 24px 16px; }
@@ -200,7 +279,8 @@ body.login { display: grid; justify-items: center; align-content: center; min-he
 .sk-settings { max-width: 760px; }
 .sk-settings fieldset { margin: 0 0 16px; padding: 20px 24px; border: 0; border-radius: 8px; background: var(--surface); }
 .sk-settings legend { float: left; width: 100%; margin-bottom: 12px; padding: 0; font-size: 16px; font-weight: 600; }
-.sk-settings .sk-field { clear: both; display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: center; gap: 4px 16px; padding: 8px 0; }
+.sk-settings legend ~ * { clear: both; }
+.sk-settings .sk-field { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: center; gap: 4px 16px; padding: 8px 0; }
 .sk-settings .sk-field > * { grid-column: 2; margin: 0; }
 .sk-settings .sk-field > label:first-child { grid-column: 1; }
 .sk-field small { color: var(--muted); font-size: 13px; }
@@ -224,8 +304,42 @@ body.login { display: grid; justify-items: center; align-content: center; min-he
 	.sk-menu-open nav[role="navigation"] { display: block; }
 	ul#admin_menu li > a { padding-block: 12px; }
 	#footer { position: static; width: auto; background: none; }
-	#main_table { display: block; overflow-x: auto; }
-	#sharebox { width: 100%; margin-right: 0; }
+	.sk-filters { padding: 0; }
+	.sk-filters summary { display: flex; align-items: center; gap: 10px; padding: 12px 16px; font-weight: 600; cursor: pointer; }
+	.sk-filters summary::after { content: ""; width: 8px; height: 8px; margin: -4px 4px 0 auto; border: solid; border-width: 0 2px 2px 0; rotate: 45deg; }
+	.sk-filters[open] summary::after { margin-top: 4px; rotate: 225deg; }
+	#filter_form { padding: 4px 16px 16px; }
+	#filter_options { gap: 14px; }
+	.sk-filter { flex: 1 1 100%; min-width: 0; }
+	.sk-filter :is(input, select) { flex: 1 1 0; min-width: 0; }
+
+	/* Tables of links and plugins: a card per row */
+	#main_table { display: flex; flex-direction: column; }
+	#main_table thead { display: none; }
+	#main_table :is(tbody, tfoot, tfoot tr) { display: block; }
+	#main_table tfoot { order: 1; }
+	#main_table tfoot th { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; border-radius: 8px; }
+	#main_table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; margin-bottom: 8px; padding: 12px 16px; border-radius: 8px; background: var(--surface); }
+	#main_table tbody tr:is([id^="id-"], .plugin.active) { box-shadow: inset 4px 0 var(--accent); }
+	#main_table tbody td { grid-column: 1 / -1; min-width: 0; padding: 0; background: none !important; box-shadow: none !important; }
+	#main_table td:is(.keyword, .plugin_name) { grid-area: 1 / 1; font-weight: 600; overflow-wrap: anywhere; }
+	#main_table td:is(.clicks, .plugin_version) { grid-area: 1 / 2; }
+	#main_table td.clicks::before { content: var(--sk-clicks); color: var(--muted); }
+	#main_table td.timestamp { grid-column: 1; }
+	#main_table td.ip { grid-column: 2; }
+	#main_table td:is(.clicks, .ip, .plugin_version) { text-align: end; }
+	#main_table td:is(.timestamp, .ip, .plugin_version, .plugin_author) { color: var(--muted); font-size: 13px; }
+	#main_table td.actions { padding-top: 8px; }
+	#main_table td.actions .button { width: 40px !important; height: 40px !important; margin-right: 8px !important; }
+	tr.edit-row input.text { width: 100%; margin: 4px 0 10px !important; }
+	tr.edit-row input.button { margin-left: 0; }
+	#copybox, #sharebox { width: 100%; margin-right: 0; }
+	#copylink, #tweet_body { width: calc(100% - 4px); }
+
+	/* Statistics: one column. The charts have a fixed size, so make them smaller. */
+	.tab { padding: 16px; }
+	.tab > table, .tab > table > tbody, .tab > table > tbody > tr, .tab > table > tbody > tr > td { display: block; padding: 0; }
+	.tab [id^="visualization_"] { zoom: .7; }
 	.sk-settings .sk-field { grid-template-columns: minmax(0, 1fr); }
 	.sk-settings .sk-field > *, .sk-settings .sk-bool > input { grid-column: 1; }
 	.sk-settings .sk-field.sk-bool { grid-template-columns: 20px minmax(0, 1fr); }

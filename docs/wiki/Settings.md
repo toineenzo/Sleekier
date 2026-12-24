@@ -21,7 +21,7 @@ contain scripts, but you can enter the address of one. Clear the field to go bac
 
 | Setting | What it does |
 | --- | --- |
-| Admin theme | Follow the device, light, dark, or the original YOURLS look |
+| Admin theme | Follow the device, light, dark, or the original YOURLS look. Everyone can pick another one for their own browser at the bottom of the menu |
 | Accent | Buttons and highlights, on the homepage and in the admin |
 | Homepage background | Colour around the card |
 | Homepage card | Colour of the card with the form |
@@ -31,6 +31,10 @@ Text on a colour becomes black or white by itself, whichever is easier to read.
 
 ## Homepage
 
+These settings need the `index.php` of Sleekier. Do you use the plugin
+[Link Front Page](https://github.com/toineenzo/YOURLS-Link-Front-Page)? Then that one shows your homepage, and these
+settings have no effect until you turn it off there. The settings page tells you when that is the case.
+
 **Visitors see** decides what the homepage is:
 
 - *The form to shorten a link*
@@ -39,12 +43,23 @@ Text on a colour becomes black or white by itself, whichever is easier to read.
 
 | Setting | What it does |
 | --- | --- |
-| Only logged-in users can shorten links | Shows the YOURLS login first |
+| Only logged-in users can shorten links | Shows the YOURLS login first. Without this anyone can shorten links on the homepage, also when `YOURLS_PRIVATE` is on |
 | Let visitors choose their own short link | Adds a field for the last part of the short link |
 | Link to the statistics after shortening | Only shown to people who are allowed to see them. To make statistics public, set `YOURLS_PRIVATE_INFOS` to `false` in `user/config.php` |
 | Show a QR code after shortening | Made in the browser, nothing is sent to another service |
 | Show a share button after shortening | Opens the share menu of the device. Needs https and a browser that supports it |
 | Footer links | One per line: `Label \| address`. For example `Privacy \| https://example.com/privacy` or `Mail \| mailto:me@example.com` |
+
+### Settings of YOURLS that count here too
+
+These are in `user/config.php`:
+
+| Constant | Effect on the homepage |
+| --- | --- |
+| `YOURLS_FLOOD_DELAY_SECONDS` | Seconds a visitor has to wait between two links, 15 if you don't set it |
+| `YOURLS_UNIQUE_URLS` | When on, a link that was shortened before gives the short link it already has |
+| `YOURLS_URL_CONVERT` | 36 allows lowercase letters in a short link, 62 also capitals |
+| `YOURLS_PRIVATE_INFOS` | Who sees the link to the statistics |
 
 ## Spam protection
 

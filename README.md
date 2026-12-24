@@ -8,17 +8,26 @@ The successor of <a href="https://github.com/Flynntes/Sleeky">Sleeky</a>.</p>
 
 [![CI](https://github.com/toineenzo/Sleekier/actions/workflows/ci.yml/badge.svg)](https://github.com/toineenzo/Sleekier/actions/workflows/ci.yml)
 
-![Homepage with a form to shorten a link](docs/homepage.png)
+| Homepage | After shortening |
+| --- | --- |
+| ![Homepage with a form to shorten a link](docs/homepage.png) | ![The short link with a copy button and QR code](docs/homepage-result.png) |
 
 | Light | Dark |
 | --- | --- |
 | ![Admin in the light theme](docs/admin-light.png) | ![Admin in the dark theme](docs/admin-dark.png) |
+| ![Statistics with a chart of the clicks](docs/stats-light.png) | ![Map of the countries of visitors in the dark theme](docs/stats-dark.png) |
+
+### On a phone
+
+| Homepage | Links | Filters | Menu |
+| --- | --- | --- | --- |
+| ![Homepage on a phone](docs/phone-home.png) | ![Links as cards](docs/phone-links.png) | ![Filters unfolded](docs/phone-filters.png) | ![Menu with the switch for light and dark](docs/phone-menu.png) |
 
 ## What you get
 
 - **A public homepage** where visitors shorten links, with a copy button, QR code and share button.
 - **Or something else on the homepage:** only your logo and text, a redirect to another site, or a login first.
-- **A clean admin** in light, dark, or whatever the device prefers. It works on phones too.
+- **A clean admin** in light, dark, or whatever the device prefers. Everyone switches it in the menu, also on a phone.
 - **Your own look:** logos, favicon, colours, background image, texts and footer links.
 - **Spam protection** with Cloudflare Turnstile, hCaptcha or Google reCAPTCHA v3.
 
@@ -31,14 +40,14 @@ from other sites unless you turn on a captcha.
 
 You need YOURLS 1.10 or newer and PHP 8.1 or newer. Every change is tested on YOURLS 1.10.6 with PHP 8.1 and 8.6.
 
-1. Download the [latest release](https://github.com/toineenzo/Sleekier/releases), or
-   [the current code](https://github.com/toineenzo/Sleekier/archive/refs/heads/main.zip) if there is no release yet.
+1. Download the ZIP of the [latest release](https://github.com/toineenzo/Sleekier/releases/latest) and unpack it.
 2. Copy `index.php` and the `user` folder into the folder where YOURLS is installed. This adds files to your `user`
    folder and leaves your config and other plugins alone. If you already have an `index.php` there, keep a copy of it.
 3. In the YOURLS admin, go to **Manage Plugins** and activate **Sleekier**.
 4. Open **Sleekier** in the menu to change the settings.
 
-Only want the admin theme? Then skip `index.php`.
+Only want the admin theme? Then skip `index.php`. Sleekier also works together with the plugin
+[Link Front Page](https://github.com/toineenzo/YOURLS-Link-Front-Page), which then shows your homepage.
 
 **Coming from Sleeky?** Your settings come along. Read
 [Upgrading from Sleeky](https://github.com/toineenzo/Sleekier/wiki/Upgrading-from-Sleeky) first, because the files have moved.

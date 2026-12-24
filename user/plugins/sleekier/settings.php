@@ -25,7 +25,7 @@ function sleekier_fields(): array {
             'favicon'     => [ 'type' => 'image', 'label' => 'Favicon', 'default' => '' ],
         ],
         'Colours' => [
-            'admin_theme' => [ 'type' => 'choice', 'label' => 'Admin theme', 'default' => 'auto', 'choices' => [
+            'admin_theme' => [ 'type' => 'choice', 'label' => 'Admin theme', 'default' => 'auto', 'help' => 'Everyone can pick light or dark for their own browser in the menu.', 'choices' => [
                 'auto'  => 'Follow the device',
                 'light' => 'Light',
                 'dark'  => 'Dark',
@@ -43,9 +43,13 @@ function sleekier_fields(): array {
                 'redirect' => 'Another page (redirect)',
             ] ],
             'redirect_url'   => [ 'type' => 'url', 'label' => 'Redirect to', 'default' => '' ],
-            'require_login'  => [ 'type' => 'bool', 'label' => 'Only logged-in users can shorten links', 'default' => '' ],
+            'require_login'  => [ 'type' => 'bool', 'label' => 'Only logged-in users can shorten links', 'default' => '', 'help' => defined( 'YOURLS_PRIVATE' ) && YOURLS_PRIVATE
+                ? 'Without this anyone can shorten links here, even though your YOURLS is private.'
+                : 'Your YOURLS is public (YOURLS_PRIVATE in config.php), so anyone can still shorten links in the admin.' ],
             'custom_keyword' => [ 'type' => 'bool', 'label' => 'Let visitors choose their own short link', 'default' => '1' ],
-            'show_stats'     => [ 'type' => 'bool', 'label' => 'Link to the statistics after shortening', 'default' => '1', 'help' => 'Only shown to people who are allowed to see the statistics.' ],
+            'show_stats'     => [ 'type' => 'bool', 'label' => 'Link to the statistics after shortening', 'default' => '1', 'help' => sleekier_stats_are_private()
+                ? 'Only logged-in users see it, because your statistics are private.'
+                : 'Everyone sees it, because your statistics are public.' ],
             'show_qr'        => [ 'type' => 'bool', 'label' => 'Show a QR code after shortening', 'default' => '1' ],
             'show_share'     => [ 'type' => 'bool', 'label' => 'Show a share button after shortening', 'default' => '1', 'help' => 'Appears in browsers that support sharing.' ],
             'footer_links'   => [ 'type' => 'links', 'label' => 'Footer links', 'default' => 'Admin | /admin/', 'help' => 'One per line: Label | address' ],
@@ -61,6 +65,11 @@ function sleekier_fields(): array {
             'captcha_secret'   => [ 'type' => 'secret', 'label' => 'Secret key', 'default' => '' ],
         ],
     ];
+}
+
+/** Same rule as YOURLS: private statistics are for logged-in users. */
+function sleekier_stats_are_private(): bool {
+    return defined( 'YOURLS_PRIVATE' ) && YOURLS_PRIVATE && ( !defined( 'YOURLS_PRIVATE_INFOS' ) || YOURLS_PRIVATE_INFOS );
 }
 
 /** Flat list of settings: key => field. */

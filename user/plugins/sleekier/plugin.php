@@ -3,7 +3,7 @@
 Plugin Name: Sleekier
 Plugin URI: https://github.com/toineenzo/Sleekier
 Description: A modern homepage and admin theme for YOURLS, with settings for logo, colours, homepage and spam protection. Successor of Sleeky by Flynn Tesoriero.
-Version: 2.6.0
+Version: 3.0.0
 Author: Toine Rademacher (toineenzo)
 Author URI: https://github.com/toineenzo
 */
@@ -11,7 +11,7 @@ Author URI: https://github.com/toineenzo
 // No direct call
 if ( !defined( 'YOURLS_ABSPATH' ) ) die();
 
-const SLEEKIER_VERSION = '2.6.0';
+const SLEEKIER_VERSION = '3.0.0';
 
 require_once __DIR__ . '/settings.php';
 require_once __DIR__ . '/settings-page.php';
@@ -31,6 +31,12 @@ function sleekier_is_themed(): bool {
     return sleekier_options()['admin_theme'] !== 'off';
 }
 
+/** Colour scheme of the admin: what this browser picked in the menu, or else the setting. */
+function sleekier_theme(): string {
+    $picked = $_COOKIE['sleekier_theme'] ?? '';
+    return in_array( $picked, [ 'light', 'dark', 'auto' ], true ) ? $picked : sleekier_options()['admin_theme'];
+}
+
 /** URL of a file in assets/, with a cache buster. */
 function sleekier_asset( string $file ): string {
     return yourls_plugin_url( __DIR__ ) . "/assets/$file?v=" . filemtime( __DIR__ . "/assets/$file" );
@@ -48,7 +54,7 @@ function sleekier_admin_head() {
     if ( !sleekier_is_themed() ) return;
 
     $options = sleekier_options();
-    $scheme  = $options['admin_theme'] === 'auto' ? 'light dark' : $options['admin_theme'];
+    $scheme  = sleekier_theme() === 'auto' ? 'light dark' : sleekier_theme();
     printf(
         '<link rel="stylesheet" href="%s"><style>:root{color-scheme:%s;--accent:%s;--on-accent:%s}</style><script src="%s" defer></script>' . "\n",
         yourls_esc_attr( sleekier_asset( 'admin.css' ) ),
@@ -57,6 +63,31 @@ function sleekier_admin_head() {
         sleekier_ink( $options['accent'] ),
         yourls_esc_attr( sleekier_asset( 'admin.js' ) )
     );
+
+    // YOURLS wipes the icons of disabled buttons, which are the ones of a link that is being edited
+    echo '<style>';
+    foreach ( [ 'stats' => 'chart_bar', 'share' => 'share', 'edit' => 'pencil', 'delete' => 'delete' ] as $button => $icon ) {
+        echo "td.actions .button_$button.disabled:not(.loading){background-image:url(" . yourls_esc_url( yourls_site_url( false ) . "/images/$icon.svg" ) . ')}';
+    }
+    echo "</style>\n";
+}
+
+// Light, dark or follow the device, at the end of the menu. admin.js stores the choice in a cookie.
+yourls_add_action( 'admin_menu', 'sleekier_theme_switch' );
+function sleekier_theme_switch() {
+    if ( !sleekier_is_themed() ) return;
+
+    echo '<li class="sk-theme"><fieldset><legend>Theme</legend>';
+    foreach ( [ 'light' => [ 'Light', 'Light' ], 'dark' => [ 'Dark', 'Dark' ], 'auto' => [ 'Auto', 'Follow the device' ] ] as $theme => [ $label, $title ] ) {
+        printf(
+            '<label title="%s"><input type="radio" name="sk-theme" value="%s"%s><span>%s</span></label>',
+            $title,
+            $theme,
+            $theme === sleekier_theme() ? ' checked' : '',
+            $label
+        );
+    }
+    echo '</fieldset></li>';
 }
 
 // Our logo and the mobile menu button. The original header stays in the page, admin.css hides it.

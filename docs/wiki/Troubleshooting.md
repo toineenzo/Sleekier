@@ -4,7 +4,7 @@
 
 ### The homepage is not the one of Sleekier
 
-`index.php` is missing from the YOURLS folder, or your server prefers an `index.html`. Remove or rename that file.
+The plugin Link Front Page shows its own homepage as long as it is on. Not using it? Then `index.php` is missing from the YOURLS folder, or your server prefers an `index.html`. Remove or rename that file.
 
 ### Something in the admin looks wrong or doesn't work
 

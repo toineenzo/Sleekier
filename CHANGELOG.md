@@ -3,9 +3,9 @@
 Numbers like #35 refer to issues and pull requests of the original
 [Sleeky](https://github.com/Flynntes/Sleeky/issues).
 
-## Unreleased
+## 3.0.0 (2026-12-24)
 
-The first version as Sleekier. The version number is still that of Sleeky 2.6.0.
+The first version as Sleekier, the successor of Sleeky 2.6.0.
 
 ### Breaking changes
 
@@ -30,7 +30,15 @@ The first version as Sleekier. The version number is still that of Sleeky 2.6.0.
 - Admin theme that follows the device, and a menu for phones
 - List of supported and tested YOURLS and PHP versions in the README (#78)
 - Style for the delete dialog of YOURLS 1.10 (#154)
+- X instead of Twitter, with its logo, in the share box and on the Tools page
 - Automated tests on a real YOURLS install, and a release workflow
+- Switch for light, dark or follow the device in the menu, per browser, and icons in the menu
+- Filters above the list of links, with only the number of rows and the pages below it
+- Phones: filters fold, links and plugins are cards, and the statistics fit the screen
+- The settings page tells when the homepage settings have no effect, because of the plugin
+  [Link Front Page](https://github.com/toineenzo/YOURLS-Link-Front-Page) or another `index.php`, and what a private or
+  public YOURLS means for them
+- The settings of Link Front Page get the colours of the theme
 
 ### Fixed
 
@@ -46,8 +54,11 @@ The first version as Sleekier. The version number is still that of Sleeky 2.6.0.
 - Links without `https://` were refused (#126, #132)
 - Pasted links and keywords were shown in capitals (#48, #115, #157)
 - The copy button did nothing on sites without https (#124)
+- The buttons of a link went blank while you edit it
 - reCAPTCHA v3 ignored the score, and did not work in China (#50, #71, #109)
 - Two visitors who shortened a link at the same moment could get a database error
+- Charts and map on the statistics page kept a white background in the dark theme
+- Shortening two links within 15 seconds (`YOURLS_FLOOD_DELAY_SECONDS`) ended in a bare error page
 
 ### Security
 

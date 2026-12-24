@@ -12,7 +12,7 @@ Sleeky consisted of a frontend and a backend. Sleekier is one plugin with one `i
 | In `frontend/config.php` | In Sleekier |
 | --- | --- |
 | `title`, `shortTitle`, `description` | Browser title, Site name, Homepage text |
-| `logo`, `favicon`, `backgroundImage` | The same, unless it is an image that came with Sleeky |
+| `logo`, `favicon`, `backgroundImage` | The same. Sleekier has its own images instead of the ones that came with Sleeky |
 | `colour` | Accent and Homepage background |
 | `$footerLinks` | Footer links |
 | `requireAuth` | Only logged-in users can shorten links |

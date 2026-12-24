@@ -36,9 +36,23 @@ function sleekier_home() {
     }
 
     $logged_in = sleekier_is_logged_in(); // also sets the user that nonces are tied to
-    $result    = $mode === 'shorten' && $_SERVER['REQUEST_METHOD'] === 'POST' ? sleekier_shorten( $options ) : [];
+    $action    = $mode === 'shorten' ? sleekier_nonce_action() : '';
+    $result    = $mode === 'shorten' && $_SERVER['REQUEST_METHOD'] === 'POST' ? sleekier_shorten( $options, $action ) : [];
 
-    sleekier_print_home( $options, $mode, $result, $logged_in );
+    sleekier_print_home( $options, $mode, $result, $logged_in, $action );
+}
+
+/**
+ * Nonce action that is unique per browser. Without it all visitors who are not logged in share one nonce, so another
+ * website could fetch it and send the form on their behalf.
+ */
+function sleekier_nonce_action(): string {
+    $id = $_COOKIE['sleekier_form'] ?? '';
+    if ( !is_string( $id ) || !preg_match( '/^[0-9a-f]{32}$/', $id ) ) {
+        $id = bin2hex( random_bytes( 16 ) );
+        yourls_setcookie( 'sleekier_form', $id, 0, '/', '', yourls_is_ssl(), true );
+    }
+    return "sleekier_shorten_$id";
 }
 
 /** A value from the submitted form, or '' if it is missing or not a string. */
@@ -52,10 +66,10 @@ function sleekier_post( string $key ): string {
  *
  * @return array [ 'error' => message ] or [ 'shorturl' => URL, 'existed' => bool ]
  */
-function sleekier_shorten( array $options ): array {
+function sleekier_shorten( array $options, string $action ): array {
     // Not yourls_verify_nonce(): that ends in an error page, and this also happens to a tab left open overnight
-    if ( !hash_equals( yourls_create_nonce( 'sleekier_shorten' ), sleekier_post( 'nonce' ) ) ) {
-        return [ 'error' => 'This page was open for too long. Please try again.' ];
+    if ( !hash_equals( yourls_create_nonce( $action ), sleekier_post( 'nonce' ) ) ) {
+        return [ 'error' => 'This page was open for too long, or your browser blocks cookies. Please try again.' ];
     }
     if ( !sleekier_captcha_passed( $options ) ) {
         return [ 'error' => 'The spam check did not succeed. Please try again.' ];
@@ -71,10 +85,18 @@ function sleekier_shorten( array $options ): array {
         $url = 'https://' . $url;
     }
 
+    // YOURLS silently drops characters it doesn't allow, "My-Key" would become "yey"
+    $keyword = $options['custom_keyword'] ? sleekier_post( 'keyword' ) : '';
+    $allowed = yourls_sanitize_keyword( $keyword, true );
+    if ( $keyword !== $allowed ) {
+        return [ 'error' => 'Your own short link contains characters that are not possible here. '
+            . ( $allowed === '' ? 'Try lowercase letters and numbers.' : "This would work: $allowed" ) ];
+    }
+
     // Two visitors at the same moment can get the same next keyword, YOURLS then gives up: take the one after it
     $tries = 0;
     do {
-        $return = yourls_add_new_link( $url, $options['custom_keyword'] ? sleekier_post( 'keyword' ) : '' );
+        $return = yourls_add_new_link( $url, $keyword );
         $clash  = ( $return['code'] ?? '' ) === 'error:concurrency';
     } while ( $clash && ++$tries < 10 );
 
@@ -102,7 +124,7 @@ function sleekier_captcha_passed( array $options ): bool {
         || ( ( $answer['action'] ?? '' ) === 'shorten' && ( $answer['score'] ?? 0 ) >= 0.5 );
 }
 
-function sleekier_print_home( array $options, string $mode, array $result, bool $logged_in ) {
+function sleekier_print_home( array $options, string $mode, array $result, bool $logged_in, string $action ) {
     $e        = 'yourls_esc_attr';
     $home     = yourls_site_url( false ) . '/';
     $shorturl = $result['shorturl'] ?? '';
@@ -159,7 +181,7 @@ function sleekier_print_home( array $options, string $mode, array $result, bool 
             <?php if ( $form ): ?>
             <?php if ( $error !== '' ): ?><p class="error" role="alert"><?= $e( $error ) ?></p><?php endif ?>
             <form id="shorten" method="post" action="<?= $e( $home ) ?>"<?= $captcha === 'recaptcha' ? ' data-recaptcha="' . $e( $options['captcha_site_key'] ) . '"' : '' ?>>
-                <?php yourls_nonce_field( 'sleekier_shorten' ) ?>
+                <?php yourls_nonce_field( $action ) ?>
                 <div class="row">
                     <input type="text" inputmode="url" name="url" value="<?= $e( sleekier_post( 'url' ) ) ?>" placeholder="Paste a long link" aria-label="Long link" autocapitalize="none" autocomplete="off" spellcheck="false" required autofocus>
                     <button type="submit">Shorten</button>

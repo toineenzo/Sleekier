@@ -14,8 +14,13 @@ the names of your other plugins.
 
 ### "This page was open for too long"
 
-The form contains a code that expires after a while. Shorten again. Do you see this every time? Then a cache stores your
-homepage. Exclude the homepage from it, for example in Cloudflare or a caching plugin of your server.
+The form contains a code that expires after a while and belongs to a cookie. Shorten again. Do you see this every time?
+Then your browser blocks cookies, or a cache stores your homepage. Exclude the homepage from it, for example in Cloudflare or a caching plugin of your server.
+
+### "Your own short link contains characters that are not possible here"
+
+By default YOURLS only allows lowercase letters and numbers. For capitals too, set `YOURLS_URL_CONVERT` to 62 in
+`user/config.php`. For hyphens, activate the plugin *Allow Hyphens in Short URLs* that comes with YOURLS.
 
 ### "The spam check did not succeed"
 

@@ -79,11 +79,20 @@ function sleekier_options( bool $reload = false ): array {
     return $options;
 }
 
+/** MD5 of the images that came with Sleeky: favicon.ico, logo-black.png, logo-large.png and logo-small.png. */
+const SLEEKIER_OLD_IMAGES = [
+    '3431550667c9d100dd627277619819b9',
+    'f13d50e90db5ff5286ea5596b74014a1',
+    'be2f97f761ee032dc7a60d7913de50d4',
+    '1ad7b43fac2e1b4d067dd6858cc5f4f2',
+];
+
 /** Settings of the original Sleeky (theme_choice option and frontend/config.php), until ours are saved. */
 function sleekier_legacy_options(): array {
     $old   = [ 'admin_theme' => yourls_get_option( 'theme_choice', '' ) ];
     $file  = YOURLS_ABSPATH . '/frontend/config.php';
     $const = fn( $name ) => defined( $name ) ? constant( $name ) : '';
+    $fields = sleekier_all_fields();
 
     $footerLinks = [];
     if ( !defined( 'shortTitle' ) && is_file( $file ) ) {
@@ -95,7 +104,10 @@ function sleekier_legacy_options(): array {
     if ( defined( 'shortTitle' ) ) {
         $links = '';
         foreach ( $footerLinks as $label => $url ) {
-            $links .= "$label | $url\n";
+            // Skip what we can't use, such as "#", and keep the others
+            if ( sleekier_clean( $fields['footer_links'], "$label | $url" ) !== null ) {
+                $links .= "$label | $url\n";
+            }
         }
         $old += [
             'site_name'      => $const( 'shortTitle' ),
@@ -119,12 +131,15 @@ function sleekier_legacy_options(): array {
         }
     }
 
-    $fields  = sleekier_all_fields();
     $options = [];
     foreach ( $old as $key => $value ) {
         $value = sleekier_clean( $fields[ $key ], (string) $value );
-        // Images that shipped with Sleeky: ours replace them
-        if ( $value === null || str_starts_with( $value, '/frontend/assets/' ) ) continue;
+        if ( $value === null ) continue;
+        // Our images replace the ones that came with Sleeky. By content, because people also put their logo in logo-black.png.
+        if ( str_starts_with( $value, '/frontend/' ) ) {
+            $hash = @md5_file( YOURLS_ABSPATH . strtok( $value, '?' ) );
+            if ( !$hash || in_array( $hash, SLEEKIER_OLD_IMAGES, true ) ) continue;
+        }
         if ( $value !== '' || $fields[ $key ]['type'] === 'bool' ) {
             $options[ $key ] = $value;
         }

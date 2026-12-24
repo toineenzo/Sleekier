@@ -74,20 +74,25 @@ activate="$(grep -oE "plugins\.php\?[^'\"]*action=activate[^'\"]*plugin=sleekier
 has 'plugin activates' "$(admin -L "$site/admin/$activate")" 'Plugin has been activated'
 
 echo '--- settings of an old Sleeky install'
-compose exec -T web sh -c 'mkdir -p s/frontend && cat > s/frontend/config.php' <<'PHP'
+# One image that came with Sleeky, and one of the site itself in the same folder
+compose exec -T web sh -c 'mkdir -p s/frontend/assets/img && cd s/frontend/assets/img &&
+	cat > logo-black.png && cp /var/www/html/s/images/chart_bar.png favicon.ico' <"$here/sleeky-logo.png"
+compose exec -T web sh -c 'cat > s/frontend/config.php' <<'PHP'
 <?php
 define( 'shortTitle', 'Old name' ); define( 'title', 'Old title' ); define( 'description', 'Old text' );
 define( 'colour', '#c0ffee' ); define( 'backgroundImage', '/frontend/assets/img/bg.jpg' );
-define( 'logo', '/frontend/assets/img/logo.png' ); define( 'favicon', '' );
+define( 'logo', '/frontend/assets/img/logo-black.png' ); define( 'favicon', '/frontend/assets/img/favicon.ico' );
 define( 'enableCustomURL', false ); define( 'enableRecaptcha', false );
-$footerLinks = [ 'About' => 'https://example.com/about' ];
+$footerLinks = [ 'Nowhere' => '#', 'About' => 'https://example.com/about' ];
 PHP
 page="$(visitor "$site/")"
 has 'old name is used' "$page" 'Old name'
 has 'old colour is used' "$page" '--bg:#c0ffee'
 has 'old footer links are used' "$page" 'https://example.com/about'
 hasnt 'old custom URL switch is used' "$page" 'name="keyword"'
-hasnt 'images that came with Sleeky are not used' "$page" '/frontend/'
+hasnt 'logo that came with Sleeky is not used' "$page" 'logo-black.png'
+hasnt 'missing image is not used' "$page" 'bg.jpg'
+has 'own image with the name of a Sleeky image is used' "$page" '/frontend/assets/img/favicon.ico'
 compose exec -T web rm -r s/frontend
 
 echo '--- admin'
@@ -134,6 +139,9 @@ has 'address without protocol becomes https' "$(curl -sSI "$site/second")" 'http
 has 'taken keyword is refused' "$(shorten 'https://example.com/three' 'first')" 'role="alert"'
 has 'empty form is refused' "$(shorten '')" 'Enter a link to shorten.'
 has 'wrong nonce is refused' "$(visitor --form-string nonce=wrong --form-string url=https://example.com/csrf "$site/")" 'open for too long'
+page="$(curl -sS --form-string "nonce=$(nonce "$(visitor "$site/")")" --form-string url=https://example.com/csrf "$site/")"
+has 'nonce of another browser is refused' "$page" 'open for too long'
+has 'keyword that YOURLS would change is refused' "$(shorten 'https://example.com/key' 'my-key')" 'This would work: mykey'
 hasnt 'input is escaped' "$(shorten '"><script>alert(1)</script>' '"><script>alert(2)</script>')" '<script>alert('
 settings 'custom_keyword=' >/dev/null
 page="$(shorten 'https://example.com/four' 'mine')"

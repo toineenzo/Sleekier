@@ -23,7 +23,7 @@ This installs YOURLS with Sleekier, runs all tests, and leaves the site running 
 
 ## Pull requests
 
-- One subject per pull request, against `master`.
+- One subject per pull request, against `main`.
 - Add a check to `tests/smoke.sh` for new behaviour and for bugs you fix.
 - Add screenshots when something looks different, in light and dark.
 - Add a line to `CHANGELOG.md` under *Unreleased*.

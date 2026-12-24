@@ -7,7 +7,7 @@
 ## Install
 
 1. Download the [latest release](https://github.com/toineenzo/Sleekier/releases), or
-   [the current code](https://github.com/toineenzo/Sleekier/archive/refs/heads/master.zip) if there is no release yet.
+   [the current code](https://github.com/toineenzo/Sleekier/archive/refs/heads/main.zip) if there is no release yet.
    Unpack it.
 2. Copy `index.php` and the `user` folder into the folder where YOURLS is installed, the one that contains
    `yourls-loader.php`. Choose *merge* if your program asks what to do with the existing `user` folder.

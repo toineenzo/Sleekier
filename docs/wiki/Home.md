@@ -7,5 +7,5 @@ Sleekier is a homepage and admin theme for [YOURLS](https://yourls.org), and the
 - [[Troubleshooting]]
 - [[Development]]
 
-These pages are kept in [`docs/wiki`](https://github.com/toineenzo/Sleekier/tree/master/docs/wiki) in the repository.
+These pages are kept in [`docs/wiki`](https://github.com/toineenzo/Sleekier/tree/main/docs/wiki) in the repository.
 Changes made here on the wiki are overwritten, so please send a pull request instead.

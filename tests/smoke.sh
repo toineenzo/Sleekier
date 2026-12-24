@@ -53,9 +53,10 @@ settings() {
 		"${defaults[@]}" ${args[@]+"${args[@]}"} ${files[@]+"${files[@]}"} "$page"
 }
 
-# shorten <url> [keyword]: use the form on the homepage as a visitor
+# shorten <url> [keyword] [field=value]: use the form on the homepage as a visitor
 shorten() {
-	visitor --form-string "nonce=$(nonce "$(visitor "$site/")")" --form-string "url=$1" --form-string "keyword=${2:-}" "$site/"
+	visitor --form-string "nonce=$(nonce "$(visitor "$site/")")" --form-string "url=$1" --form-string "keyword=${2:-}" \
+		--form-string "${3:-extra=}" "$site/"
 }
 
 compose down -v >/dev/null 2>&1 # left behind by KEEP=1
@@ -169,6 +170,11 @@ settings 'captcha=turnstile' 'captcha_site_key=key' 'captcha_secret=hush-hush' >
 hasnt 'captcha secret is not sent to the browser' "$(admin "$site/admin/plugins.php?page=sleekier_settings")" 'hush-hush'
 has 'captcha is on the homepage' "$(visitor "$site/")" 'challenges.cloudflare.com'
 has 'no captcha answer, no link' "$(shorten 'https://example.com/seven')" 'spam check did not succeed'
+# Cloudflare's public test keys: the first secret accepts everyone, the second refuses everyone
+settings 'captcha=turnstile' 'captcha_site_key=1x00000000000000000000AA' 'captcha_secret=1x0000000000000000000000000000000AA' >/dev/null
+has 'Turnstile lets a human through' "$(shorten 'https://example.com/eight' '' 'cf-turnstile-response=XXXX.DUMMY.TOKEN.XXXX')" 'id="shorturl"'
+settings 'captcha=turnstile' 'captcha_site_key=1x00000000000000000000AA' 'captcha_secret=2x0000000000000000000000000000000AA' >/dev/null
+has 'Turnstile stops a bot' "$(shorten 'https://example.com/nine' '' 'cf-turnstile-response=XXXX.DUMMY.TOKEN.XXXX')" 'spam check did not succeed'
 
 echo '--- the rest of YOURLS'
 settings >/dev/null

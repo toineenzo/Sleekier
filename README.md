@@ -32,7 +32,7 @@ from other sites unless you turn on a captcha.
 You need YOURLS 1.10 or newer and PHP 8.1 or newer. Every change is tested on YOURLS 1.10.6 with PHP 8.1 and 8.6.
 
 1. Download the [latest release](https://github.com/toineenzo/Sleekier/releases), or
-   [the current code](https://github.com/toineenzo/Sleekier/archive/refs/heads/master.zip) if there is no release yet.
+   [the current code](https://github.com/toineenzo/Sleekier/archive/refs/heads/main.zip) if there is no release yet.
 2. Copy `index.php` and the `user` folder into the folder where YOURLS is installed. This adds files to your `user`
    folder and leaves your config and other plugins alone. If you already have an `index.php` there, keep a copy of it.
 3. In the YOURLS admin, go to **Manage Plugins** and activate **Sleekier**.

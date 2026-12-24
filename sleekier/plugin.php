@@ -135,6 +135,14 @@ function sleekier_favicon( $shunt ) {
     return true;
 }
 
+// Title first when editing a link, just like in the list. An unknown row stays as it is.
+yourls_add_filter( 'table_edit_row', 'sleekier_edit_row' );
+function sleekier_edit_row( $row ) {
+    if ( !sleekier_is_themed() ) return $row;
+
+    return preg_replace( '~^(<tr[^>]*><td[^>]*>)(.*)<br/>(<strong>[^<]*</strong>: <input type="text" id="edit-title-[^>]*>)~s', '$1$3<br/>$2', $row ) ?? $row;
+}
+
 yourls_add_filter( 'html_footer_text', 'sleekier_footer_text' );
 function sleekier_footer_text( $text ) {
     // "v1.10.6" instead of "v 1.10.6"

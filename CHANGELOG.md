@@ -15,6 +15,8 @@ Numbers like #35 refer to issues and pull requests of the original
 - Tested with 49 other plugins. Plugin Manager is readable in the dark theme, wide pages of plugins fit on a phone, and all
   types of fields and buttons of plugins follow the theme.
 - Plugin Manager can update Sleekier. Before, it said the update succeeded but changed nothing.
+- The title is the first field when you edit a link.
+- The buttons in the list of links are dark in the dark theme.
 - The footer says "v3.0.0" instead of "v 3.0.0"
 
 ## 3.0.0 (2026-12-24)

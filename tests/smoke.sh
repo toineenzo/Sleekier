@@ -231,6 +231,8 @@ echo '--- the rest of YOURLS'
 settings >/dev/null
 api="$(curl -sS "$site/yourls-api.php?username=admin&password=admin&action=stats&format=json&filter=top&limit=1")"
 if [ "${api:0:1}" = '{' ]; then pass 'API answers with clean JSON'; else fail "API answer: ${api:0:200}"; fi
+edit="$(admin "$site/admin/" | sed 's/&amp;/\&/g' | grep -oE "admin-ajax\.php\?[^\"' ]*action=edit&[^\"' ]*" | head -1)"
+has 'title is the first field when editing a link' "$(admin "$site/admin/${edit/action=edit/action=edit_display}")" 'class=\"edit-row\"><strong>Title<'
 has 'statistics page works' "$(admin "$site/first+")" 'assets/admin.css'
 hasnt 'private statistics stay private' "$(visitor "$site/first+")" 'Traffic statistics'
 log="$(compose logs web 2>&1 | grep -E 'PHP (Warning|Notice|Deprecated|Fatal|Parse)' | sort -u | head -5)"

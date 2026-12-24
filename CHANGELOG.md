@@ -3,6 +3,11 @@
 Numbers like #35 refer to issues and pull requests of the original
 [Sleeky](https://github.com/Flynntes/Sleeky/issues).
 
+## Unreleased
+
+- The logout button at the bottom of the menu also looks right with AuthMgrPlus.
+- The author link on the Plugins page goes to https://toine.click.
+
 ## 3.1.0 (2026-12-24)
 
 To update, replace the files or upload `sleekier-plugin-3.1.0.zip` in Plugin Manager and activate Sleekier again. Your

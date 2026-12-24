@@ -245,12 +245,14 @@ if there plugins/sample-page/plugin.php && there plugins/sample-page/link; then 
 compose exec -T web chown -R www-data s/user/plugins/sample-page/sub
 compose exec -T web sh -c 'mkdir s/user/plugins/roles && cat >s/user/plugins/roles/plugin.php' <<'PHP'
 <?php
-/* Plugin Name: Roles. Sends someone away without ending the request, like AuthMgrPlus */
+/* Plugin Name: Roles. Sends someone away without ending the request and changes the user in the menu, like AuthMgrPlus */
+yourls_add_filter( 'logout_link', function ( $text ) { return "<div title=\"Roles\">$text</div>"; } );
 yourls_add_action( 'auth_successful', function () { if ( isset( $_COOKIE['deny'] ) ) yourls_redirect( yourls_admin_url(), 302 ); } );
 PHP
 token="$(nonce "$(admin "$site/admin/plugins.php" | sed -n '/id="sk-delete"/,$p')")"
 activate="$(admin "$site/admin/plugins.php" | grep -oE "plugins\.php\?[^'\"]*action=activate[^'\"]*plugin=roles[^'\"]*" | head -1 | sed 's/&#038;/\&/g; s/&amp;/\&/g')"
 has 'plugin with roles activates' "$(admin -L "$site/admin/$activate")" 'Plugin has been activated'
+has 'logout button stays a button when a plugin changes the text' "$(admin "$site/admin/")" '<div title="Roles">Hello <strong>admin</strong></div></span><a href='
 admin -o /dev/null -b deny=1 --form-string "nonce=$token" --form-string sk-delete=sample-page "$site/admin/plugins.php"
 if there plugins/sample-page/plugin.php; then pass 'user without the right role cannot delete'; else fail 'user without the right role deleted a plugin'; fi
 has 'inactive plugin is deleted' "$(remove sample-page)" 'The plugin is deleted.'

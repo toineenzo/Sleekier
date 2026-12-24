@@ -5,7 +5,7 @@ Plugin URI: https://github.com/toineenzo/Sleekier
 Description: A modern homepage and admin theme for YOURLS, with settings for logo, colours, homepage and spam protection. Successor of Sleeky by Flynn Tesoriero.
 Version: 3.1.0
 Author: Toine Rademacher (toineenzo)
-Author URI: https://github.com/toineenzo
+Author URI: https://toine.click
 */
 
 // No direct call
@@ -95,7 +95,9 @@ function sleekier_logout_link( $new = null ) {
     static $link = '';
     if ( $new === null || !sleekier_is_themed() ) return $new ?? $link;
 
-    $link = preg_replace( '~^(.*) \((<a .*</a>)\)$~s', '<span>$1</span>$2', $new );
+    // Take the link out of the text. Plugins may put more around it, AuthMgrPlus does.
+    $logout = preg_match( '~\s*\((<a\s.*?</a>)\)~s', $new, $match ) ? $match[1] : '';
+    $link   = '<span>' . ( $logout !== '' ? str_replace( $match[0], '', $new ) : $new ) . "</span>$logout";
     return '';
 }
 

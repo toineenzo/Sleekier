@@ -58,13 +58,14 @@ ul#admin_menu .admin_menu_sublevel > a { padding-left: 48px; color: var(--muted)
 ul#admin_menu > :is(#admin_menu_logout_link, .sk-theme) { margin-inline: 20px; }
 ul#admin_menu > .sk-theme { margin-top: auto; padding-top: 16px; }
 ul#admin_menu #admin_menu_logout_link { display: flex; align-items: center; gap: 10px; padding: 16px 0 0; }
-#admin_menu_logout_link span { flex: 1; min-width: 0; font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+#admin_menu_logout_link > span { flex: 1; min-width: 0; font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+#admin_menu_logout_link span div { font: inherit; }
 #admin_menu_logout_link strong { display: block; color: var(--text); font-size: 14px; }
-ul#admin_menu #admin_menu_logout_link a { gap: 6px; padding: 6px 10px; border: 1px solid var(--field-line); border-radius: 6px; font-size: 13px; font-weight: 600; }
+ul#admin_menu #admin_menu_logout_link > a { gap: 6px; padding: 6px 10px; border: 1px solid var(--field-line); border-radius: 6px; font-size: 13px; font-weight: 600; }
 
 /* Icons: icons.svg is one row of them, --i is the place in that row. Links of other plugins get the plug.
    The number in the address is how many there are, so browsers fetch the file again when that changes. */
-#admin_menu_logout_link::before, #admin_menu_logout_link a::before, .sk-button::before, .sk-menu::before, .admin_menu_toplevel > a::before, #admin_menu_help_link > a::before, .sk-theme span::before, .sk-filters summary::before, .sk-copy::before, .sk-trash::before {
+#admin_menu_logout_link::before, #admin_menu_logout_link > a::before, .sk-button::before, .sk-menu::before, .admin_menu_toplevel > a::before, #admin_menu_help_link > a::before, .sk-theme span::before, .sk-filters summary::before, .sk-copy::before, .sk-trash::before {
 	content: "";
 	flex: none;
 	width: 18px;
@@ -73,7 +74,7 @@ ul#admin_menu #admin_menu_logout_link a { gap: 6px; padding: 6px 10px; border: 1
 	mask: url(img/icons.svg?16) calc(var(--i, 2) * -18px) 0 / 288px 18px;
 }
 #admin_menu_logout_link { --i: 8; }
-#admin_menu_logout_link a { --i: 10; }
+#admin_menu_logout_link > a { --i: 10; }
 #admin_menu_admin_link { --i: 0; }
 #admin_menu_tools_link { --i: 1; }
 #admin_menu_homepage_link { --i: 3; }

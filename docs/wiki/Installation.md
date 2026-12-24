@@ -54,8 +54,15 @@ French (`fr_FR`) and Spanish (`es_ES`). The rest of the admin is translated by t
 Repeat steps 1 and 2 and replace the existing files. Your settings are in the database and your uploaded images in
 `user/sleekier/`, outside the plugin folder. Both stay.
 
-You can also upload the new `sleekier-plugin-….zip` in Plugin Manager. It switches Sleekier off while doing so, so activate
-it again afterwards. Until then the homepage says it is unavailable.
+### With Plugin Manager
+
+Link Sleekier to `https://github.com/toineenzo/Sleekier` in the list of Plugin Manager and use its update button. Or upload
+the new `sleekier-plugin-….zip`. That switches Sleekier off, so activate it again afterwards. Until then the homepage says
+it is unavailable.
+
+- This works for versions after 3.0.0. Plugin Manager says it updated 3.0.0, but changes nothing. If you tried, first delete
+  the folder it left behind, `user/plugins/toineenzo-Sleekier-…`.
+- Don't install from the GitHub address if you already have Sleekier. That adds a second copy in the folder `Sleekier`.
 
 ## Remove
 

@@ -168,7 +168,7 @@ tr.edit-row input, tr.edit-row input:focus { margin-left: 6px; }
 body td.actions .button:hover { background-color: light-dark(#d2d9e3, #fff); }
 /* Only the icons of YOURLS are known to be readable on a dark button, plugins may use black ones */
 #main_table td.actions :is(.button_stats, .button_share, .button_edit, .button_delete) { background-color: light-dark(#e6eaf0, #343a45); }
-#main_table td.actions :is(.button_stats, .button_share, .button_edit, .button_delete):hover { background-color: light-dark(#d2d9e3, #434b59); }
+#main_table td.actions :is(.button_stats, .button_share, .button_edit, .button_delete):hover { background-color: light-dark(#d2d9e3, #181a1e); }
 body.desktop td.actions .button.disabled, td.actions .button.disabled { opacity: .5; cursor: default; }
 /* Their icon comes from sleekier_admin_head() */
 td.actions .button.disabled:not(.loading) { background-position: center; background-repeat: no-repeat; }

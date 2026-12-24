@@ -54,6 +54,11 @@ function sleekier_settings_page() {
 
     echo '<form method="post" action="' . yourls_esc_attr( yourls_admin_url( 'plugins.php?page=sleekier_settings' ) ) . '" enctype="multipart/form-data">';
     yourls_nonce_field( 'sleekier_settings' );
+    echo '<datalist id="sk-fonts">';
+    foreach ( preg_split( '/,\s+/', SLEEKIER_FONTS ) as $font ) {
+        echo '<option value="' . $font . '">';
+    }
+    echo '</datalist>';
     foreach ( sleekier_fields() as $section => $fields ) {
         echo '<fieldset><legend>' . yourls_esc_html( $section ) . '</legend>';
         if ( $section === 'Homepage' && ( $notice = sleekier_home_notice() ) !== '' ) {
@@ -102,6 +107,9 @@ function sleekier_print_field( string $key, array $field, string $value ) {
         case 'colour':
             echo "$label <input type=\"color\" value=\"$safe\" $attr>";
             break;
+        case 'font':
+            echo "$label <input type=\"text\" class=\"text\" size=\"50\" list=\"sk-fonts\" placeholder=\"{$field['placeholder']} (default)\" value=\"$safe\" $attr>";
+            break;
         case 'html':
         case 'links':
             echo "$label <textarea class=\"text\" rows=\"4\" cols=\"60\" $attr>" . yourls_esc_textarea( $value ) . '</textarea>';
@@ -114,7 +122,7 @@ function sleekier_print_field( string $key, array $field, string $value ) {
             echo "$label <input type=\"password\" class=\"text\" size=\"50\" autocomplete=\"off\" placeholder=\"" . ( $value !== '' ? 'Saved. Leave empty to keep it.' : '' ) . "\" $attr>";
             break;
         default:
-            echo "$label <input type=\"text\" class=\"text\" size=\"50\" value=\"$safe\" $attr>";
+            echo "$label <input type=\"text\" class=\"text\" size=\"50\" placeholder=\"" . yourls_esc_attr( $field['placeholder'] ?? '' ) . "\" value=\"$safe\" $attr>";
     }
     echo " $help</div>\n";
 }

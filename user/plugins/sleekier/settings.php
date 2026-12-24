@@ -9,10 +9,22 @@
 // No direct call
 if ( !defined( 'YOURLS_ABSPATH' ) ) die();
 
+/** Suggestions for the font settings. Any other name on fonts.google.com works too. */
+const SLEEKIER_FONTS = 'Abril Fatface, Alfa Slab One, Anton, Architects Daughter, Archivo, Barlow, Be Vietnam Pro, Bebas Neue, Bitter,
+    Black Ops One, Bowlby One, Bungee, Cabin, Cardo, Cascadia Code, Caveat, Cormorant Garamond, Crimson Pro,
+    Crimson Text, DM Mono, DM Sans, Dancing Script, EB Garamond, Figtree, Fira Code, Fira Sans, Frank Ruhl Libre,
+    Fraunces, Geist, Geist Mono, Great Vibes, Heebo, Hind, IBM Plex Mono, IBM Plex Sans, IBM Plex Serif,
+    Inconsolata, Indie Flower, Instrument Serif, Inter, JetBrains Mono, Kalam, Karla, Lato, Libre Baskerville,
+    Lobster, Lora, Manrope, Merriweather, Montserrat, Mukta, Newsreader, Nunito, Nunito Sans, Onest, Open Sans,
+    Oswald, Outfit, PT Sans, PT Serif, Pacifico, Permanent Marker, Playfair Display, Plus Jakarta Sans, Poppins,
+    Public Sans, Quicksand, Raleway, Righteous, Roboto, Roboto Condensed, Roboto Mono, Roboto Slab, Rubik, Russo
+    One, Sacramento, Satisfy, Shadows Into Light, Sora, Source Code Pro, Source Sans 3, Source Serif 4, Space
+    Grotesk, Space Mono, Spectral, Ubuntu, Work Sans, Yeseva One';
+
 /**
  * All settings, grouped per section of the settings page.
  *
- * Types: text, html, bool, choice, colour, url, image, links, secret.
+ * Types: text, html, bool, choice, colour, font, url, image, links, secret.
  */
 function sleekier_fields(): array {
     return [
@@ -21,6 +33,11 @@ function sleekier_fields(): array {
             'page_title'  => [ 'type' => 'text', 'label' => 'Browser title', 'default' => 'Sleekier URL shortener' ],
             'description' => [ 'type' => 'html', 'label' => 'Homepage text', 'default' => 'Paste a long link and get a short one back.', 'help' => 'You can use links, <strong>, <em> and <br>.' ],
             'home_logo'   => [ 'type' => 'image', 'label' => 'Homepage logo', 'default' => '' ],
+            'logo_size'   => [ 'type' => 'choice', 'label' => 'Homepage logo size', 'default' => '96px', 'choices' => [
+                '64px'  => 'Small',
+                '96px'  => 'Normal',
+                '144px' => 'Large',
+            ] ],
             'admin_logo'  => [ 'type' => 'image', 'label' => 'Admin and login logo', 'default' => '', 'help' => 'Sits on the accent colour.' ],
             'favicon'     => [ 'type' => 'image', 'label' => 'Favicon', 'default' => '' ],
         ],
@@ -36,6 +53,11 @@ function sleekier_fields(): array {
             'home_card'   => [ 'type' => 'colour', 'label' => 'Homepage card', 'default' => '#ffffff', 'help' => 'The text colour adjusts itself to stay readable.' ],
             'home_image'  => [ 'type' => 'image', 'label' => 'Homepage background image', 'default' => '' ],
         ],
+        'Fonts' => [
+            'home_font'    => [ 'type' => 'font', 'label' => 'Homepage text', 'default' => '', 'placeholder' => 'Open Sans', 'help' => 'Choose one from the list or enter any name on fonts.google.com. Browsers then load it from Google, which sees the IP address of your visitors. The default fonts come from your own site.' ],
+            'heading_font' => [ 'type' => 'font', 'label' => 'Homepage titles and buttons', 'default' => '', 'placeholder' => 'Montserrat' ],
+            'admin_font'   => [ 'type' => 'font', 'label' => 'Admin and login', 'default' => '', 'placeholder' => 'Open Sans' ],
+        ],
         'Homepage' => [
             'home_mode'      => [ 'type' => 'choice', 'label' => 'Visitors see', 'default' => 'shorten', 'choices' => [
                 'shorten'  => 'The form to shorten a link',
@@ -46,12 +68,20 @@ function sleekier_fields(): array {
             'require_login'  => [ 'type' => 'bool', 'label' => 'Only logged-in users can shorten links', 'default' => '', 'help' => defined( 'YOURLS_PRIVATE' ) && YOURLS_PRIVATE
                 ? 'Without this anyone can shorten links here, even though your YOURLS is private.'
                 : 'Your YOURLS is public (YOURLS_PRIVATE in config.php), so anyone can still shorten links in the admin.' ],
+            'placeholder'    => [ 'type' => 'text', 'label' => 'Text in the empty field', 'default' => '', 'placeholder' => 'Paste a long link' ],
+            'button_text'    => [ 'type' => 'text', 'label' => 'Text on the button', 'default' => '', 'placeholder' => 'Shorten' ],
             'custom_keyword' => [ 'type' => 'bool', 'label' => 'Let visitors choose their own short link', 'default' => '1' ],
             'show_stats'     => [ 'type' => 'bool', 'label' => 'Link to the statistics after shortening', 'default' => '1', 'help' => sleekier_stats_are_private()
                 ? 'Only logged-in users see it, because your statistics are private.'
                 : 'Everyone sees it, because your statistics are public.' ],
             'show_qr'        => [ 'type' => 'bool', 'label' => 'Show a QR code after shortening', 'default' => '1' ],
             'show_share'     => [ 'type' => 'bool', 'label' => 'Show a share button after shortening', 'default' => '1', 'help' => 'Appears in browsers that support sharing.' ],
+            'corners'        => [ 'type' => 'choice', 'label' => 'Corners', 'default' => '8px', 'choices' => [
+                '0px'  => 'Square',
+                '8px'  => 'Slightly rounded',
+                '20px' => 'Round',
+            ] ],
+            'noindex'        => [ 'type' => 'bool', 'label' => 'Ask search engines not to show the homepage', 'default' => '' ],
             'footer_links'   => [ 'type' => 'links', 'label' => 'Footer links', 'default' => 'Admin | /admin/', 'help' => 'One per line: Label | address' ],
         ],
         'Spam protection' => [
@@ -168,6 +198,9 @@ function sleekier_clean( array $field, string $value ): ?string {
             // #abc is valid in an old config.php, <input type="color"> wants #aabbcc
             $value = preg_replace( '/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i', '#$1$1$2$2$3$3', $value );
             return preg_match( '/^#[0-9a-f]{6}$/i', $value ) ? strtolower( $value ) : null;
+        case 'font':
+            // Goes into CSS, so nothing that could end the quotes around it
+            return preg_match( '/^[a-z0-9 ]{0,60}$/i', $value ) ? $value : null;
         case 'url':
         case 'image':
             return sleekier_clean_url( $value, [ 'http://', 'https://' ] );
@@ -198,6 +231,24 @@ function sleekier_clean_url( string $value, array $protocols ): ?string {
 /** Full URL of a stored value: "/path" is relative to the YOURLS address. */
 function sleekier_url( string $value ): string {
     return str_starts_with( $value, '/' ) ? yourls_site_url( false ) . $value : $value;
+}
+
+/** Tags that load these fonts from Google, or '' when they are all our own. Google skips the weights a font doesn't have. */
+function sleekier_font_tags( string ...$fonts ): string {
+    $fonts = array_diff( array_unique( $fonts ), [ '', 'Open Sans', 'Montserrat' ] );
+    return $fonts ? '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="' . yourls_esc_attr( sleekier_font_url( $fonts ) ) . "\">\n" : '';
+}
+
+function sleekier_font_url( array $fonts ): string {
+    return 'https://fonts.googleapis.com/css?family=' . implode( '%7C', array_map( fn( $font ) => urlencode( $font ) . ':300,400,600,700', $fonts ) ) . '&display=swap';
+}
+
+/** Does Google have this font? Also true when Google can't be reached, or a server without internet can't save. */
+function sleekier_font_exists( string $font ): bool {
+    if ( sleekier_font_tags( $font ) === '' ) return true;
+    // Its own user agent, because the one of YOURLS contains the address of the site
+    $answer = yourls_http_get( sleekier_font_url( [ $font ] ), [], [], [ 'useragent' => 'Sleekier' ] );
+    return !is_object( $answer ) || $answer->status_code !== 400;
 }
 
 /** Footer links as [ label, full URL ] pairs. */
@@ -254,10 +305,14 @@ function sleekier_save( array $post, array $files ): array {
         }
 
         $clean = sleekier_clean( $field, $value );
+        if ( $field['type'] === 'font' && $clean !== null && $clean !== $options[ $key ] && !sleekier_font_exists( $clean ) ) {
+            $clean = null;
+        }
         if ( $clean === null ) {
             $errors[] = $field['label'] . ': ' . match ( $field['type'] ) {
                 'links'        => 'write each line as "Label | address", where the address starts with https://, mailto: or /.',
                 'url', 'image' => 'enter an address that starts with https:// or /.',
+                'font'         => 'Google Fonts does not have this one. Enter the name exactly as on fonts.google.com, with capitals.',
                 default        => 'this value is not valid.',
             };
             continue;

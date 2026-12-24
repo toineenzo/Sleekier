@@ -55,12 +55,14 @@ function sleekier_admin_head() {
 
     $options = sleekier_options();
     $scheme  = sleekier_theme() === 'auto' ? 'light dark' : sleekier_theme();
+    echo sleekier_font_tags( $options['admin_font'] );
     printf(
-        '<link rel="stylesheet" href="%s"><style>:root{color-scheme:%s;--accent:%s;--on-accent:%s}</style><script src="%s" defer></script>' . "\n",
+        '<link rel="stylesheet" href="%s"><style>:root{color-scheme:%s;--accent:%s;--on-accent:%s%s}</style><script src="%s" defer></script>' . "\n",
         yourls_esc_attr( sleekier_asset( 'admin.css' ) ),
         $scheme,
         $options['accent'],
         sleekier_ink( $options['accent'] ),
+        $options['admin_font'] !== '' ? ";--font:'{$options['admin_font']}'" : '',
         yourls_esc_attr( sleekier_asset( 'admin.js' ) )
     );
 
@@ -72,11 +74,24 @@ function sleekier_admin_head() {
     echo "</style>\n";
 }
 
-// Light, dark or follow the device, at the end of the menu. admin.js stores the choice in a cookie.
-yourls_add_action( 'admin_menu', 'sleekier_theme_switch' );
-function sleekier_theme_switch() {
+// YOURLS starts the menu with "Hello name (Logout)". Keep it, sleekier_menu_end() prints it at the bottom.
+yourls_add_filter( 'logout_link', 'sleekier_logout_link', 99 );
+function sleekier_logout_link( $new = null ) {
+    static $link = '';
+    if ( $new === null || !sleekier_is_themed() ) return $new ?? $link;
+
+    $link = preg_replace( '~^(.*) \((<a .*</a>)\)$~s', '<span>$1</span>$2', $new );
+    return '';
+}
+
+// The user and the switch for light, dark or follow the device. admin.js stores that choice in a cookie.
+yourls_add_action( 'admin_menu', 'sleekier_menu_end', 99 );
+function sleekier_menu_end() {
     if ( !sleekier_is_themed() ) return;
 
+    if ( yourls_is_private() && sleekier_logout_link() ) {
+        echo '<li id="admin_menu_logout_link">' . sleekier_logout_link() . '</li>';
+    }
     echo '<li class="sk-theme"><fieldset><legend>Theme</legend>';
     foreach ( [ 'light' => [ 'Light', 'Light' ], 'dark' => [ 'Dark', 'Dark' ], 'auto' => [ 'Auto', 'Follow the device' ] ] as $theme => [ $label, $title ] ) {
         printf(
@@ -118,7 +133,8 @@ function sleekier_favicon( $shunt ) {
 
 yourls_add_filter( 'html_footer_text', 'sleekier_footer_text' );
 function sleekier_footer_text( $text ) {
-    return $text . ' &amp; <a href="https://github.com/toineenzo/Sleekier">Sleekier</a> v ' . SLEEKIER_VERSION;
+    // "v1.10.6" instead of "v 1.10.6"
+    return str_replace( '</a> v ', '</a> v', $text ) . ' &amp; <a href="https://github.com/toineenzo/Sleekier">Sleekier</a> v' . SLEEKIER_VERSION;
 }
 
 /** Is this visitor logged in? Unlike yourls_is_valid_user() this has no side effects such as redirects. */

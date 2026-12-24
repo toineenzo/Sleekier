@@ -43,7 +43,7 @@ nonce() { grep -oE 'name="nonce" value="[^"]+"' <<<"$1" | head -1 | cut -d'"' -f
 defaults=()
 for pair in 'site_name=Sleekier' 'page_title=Test' 'description=Hello' 'admin_theme=auto' 'accent=#0b63d6' \
 	'home_bg=#0b63d6' 'home_card=#ffffff' 'home_mode=shorten' 'custom_keyword=1' 'show_stats=1' 'show_qr=1' \
-	'show_share=1' 'footer_links=Admin | /admin/' 'captcha=none'; do defaults+=(--form-string "$pair"); done
+	'show_share=1' 'footer_links=Admin | /admin/' 'captcha=none' 'logo_size=96px' 'corners=8px'; do defaults+=(--form-string "$pair"); done
 files=()
 settings() {
 	local args=() pair page="$site/admin/plugins.php?page=sleekier_settings"
@@ -101,8 +101,11 @@ has 'settings save' "$(settings)" 'Settings saved.'
 has 'admin has the theme' "$(admin "$site/admin/")" 'assets/admin.css'
 has 'tools page works' "$(admin "$site/admin/tools.php")" 'assets/admin.css'
 has 'login page has the theme' "$(visitor "$site/admin/")" 'assets/admin.css'
-hasnt 'theme can be switched off' "$(settings 'admin_theme=off')" 'admin.css'
+page="$(settings 'admin_theme=off')"
+hasnt 'theme can be switched off' "$page" 'admin.css'
+has 'without the theme the logout link is the one of YOURLS' "$page" 'Logout</a>)'
 settings >/dev/null
+has 'user and logout button are at the end of the menu' "$(admin "$site/admin/")" 'Logout</a></li><li class="sk-theme">'
 has 'menu has the theme switch' "$(admin "$site/admin/")" 'value="auto" checked'
 has 'theme picked in the menu is used' "$(curl -sS -b 'sleekier_theme=dark' "$site/admin/")" 'color-scheme:dark;'
 has 'unknown theme in the cookie is ignored' "$(curl -sS -b 'sleekier_theme=red;}' "$site/admin/")" 'color-scheme:light dark;'
@@ -113,6 +116,21 @@ page="$(settings 'accent=red;}</style><script>alert(1)</script>' 'site_name=Kept
 has 'invalid colour is refused' "$page" 'Accent: this value is not valid.'
 has 'the other fields are still saved' "$page" 'value="Kept"'
 hasnt 'invalid colour does not reach the page' "$page" '<script>alert(1)'
+page="$(settings 'home_font=Lora' 'heading_font=Rock 3D' 'admin_font=Lato')"
+has 'admin uses the chosen font' "$page" "--font:'Lato'}"
+page="$(visitor "$site/")"
+has 'homepage uses the chosen fonts' "$page" "--font:'Lora';--heading-font:'Rock 3D'}"
+has 'fonts are loaded from Google' "$page" 'css?family=Lora:300,400,600,700%7CRock+3D:300,400,600,700'
+page="$(settings "home_font=x'}</style><script>alert(1)</script>" 'admin_font=No Such Font')"
+has 'invalid font name is refused' "$page" 'Homepage text: Google Fonts does not have this one'
+has 'font that Google does not have is refused' "$page" 'Admin and login: Google Fonts does not have this one'
+settings 'noindex=1' 'button_text="><script>alert(1)</script>' 'corners=20px' >/dev/null
+page="$(visitor "$site/")"
+hasnt 'own fonts are not loaded from Google' "$page" 'googleapis'
+hasnt 'button text is escaped' "$page" '<script>alert(1)'
+has 'search engines are asked to stay away' "$page" 'name="robots" content="noindex"'
+has 'chosen corners are used' "$page" '--corners:20px'
+has 'versions in the footer have no space' "$(admin "$site/admin/")" 'YOURLS</a> v1.'
 has 'javascript: address is refused' "$(settings 'footer_links=Bad | javascript:alert(1)')" 'Footer links: write each line'
 has 'saving without a nonce is refused' "$(admin --form-string site_name=Hacked "$site/admin/plugins.php?page=sleekier_settings")" 'Unauthorized action or expired link'
 hasnt 'visitors cannot open the settings' "$(visitor "$site/admin/plugins.php?page=sleekier_settings")" 'data-field='

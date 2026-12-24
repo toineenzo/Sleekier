@@ -36,8 +36,8 @@ browser, in light and dark, and at a width of 390 pixels.
   Most bugs in the original Sleeky came from this.
 - **Style the YOURLS markup, don't replace it.** Other plugins add fields to the same forms.
 - **A new setting** goes in `sleekier_fields()`. The form, validation and default follow from it.
-- **Escape on output** with `yourls_esc_attr()` or `yourls_esc_html()`. Only values with type `colour` go into CSS, because
-  `sleekier_clean()` restricts those to `#rrggbb`.
+- **Escape on output** with `yourls_esc_attr()` or `yourls_esc_html()`. Only values with type `colour`, `font` or
+  `choice` go into CSS, because `sleekier_clean()` restricts what those can be.
 - **Forms need a nonce.** Never create links on a GET request.
 - **URLs:** stored values that start with `/` are relative to the YOURLS address, use `sleekier_url()`. YOURLS may run in a
   subfolder, the tests do so on purpose.

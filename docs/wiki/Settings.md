@@ -10,7 +10,8 @@ An address can be a full one (`https://example.com/logo.png`) or start with `/`,
 | Site name | Footer of the homepage, and the text for people who can't see your logo |
 | Browser title | Title of the homepage tab, also used by search engines |
 | Homepage text | Text above the form. Links, `<strong>`, `<em>` and `<br>` are allowed |
-| Homepage logo | Shown at most 96 pixels high and 280 wide |
+| Homepage logo | Shown at the size you choose below it |
+| Homepage logo size | Small, normal or large: 64, 96 or 144 pixels high |
 | Admin and login logo | Sits on the accent colour, so use one that is readable on it |
 | Favicon | Icon in the browser tab, for the homepage and admin |
 
@@ -29,6 +30,20 @@ contain scripts, but you can enter the address of one. Clear the field to go bac
 
 Text on a colour becomes black or white by itself, whichever is easier to read.
 
+## Fonts
+
+| Setting | What it does |
+| --- | --- |
+| Homepage text | Everything on the homepage, except titles and buttons |
+| Homepage titles and buttons | |
+| Admin and login | |
+
+Choose a font from the list, or enter any other name exactly as on [Google Fonts](https://fonts.google.com). The field
+shows its name in that font. Clear the field to go back to the default.
+
+The default fonts, Open Sans and Montserrat, come from your own site. Other fonts are loaded from Google, which then sees
+the IP address of your visitors. Mention that in your privacy statement.
+
 ## Homepage
 
 These settings need the `index.php` of Sleekier. Do you use the plugin
@@ -44,10 +59,13 @@ settings have no effect until you turn it off there. The settings page tells you
 | Setting | What it does |
 | --- | --- |
 | Only logged-in users can shorten links | Shows the YOURLS login first. Without this anyone can shorten links on the homepage, also when `YOURLS_PRIVATE` is on |
+| Text in the empty field, text on the button | Your own words for the form |
 | Let visitors choose their own short link | Adds a field for the last part of the short link |
 | Link to the statistics after shortening | Only shown to people who are allowed to see them. To make statistics public, set `YOURLS_PRIVATE_INFOS` to `false` in `user/config.php` |
 | Show a QR code after shortening | Made in the browser, nothing is sent to another service |
 | Show a share button after shortening | Opens the share menu of the device. Needs https and a browser that supports it |
+| Corners | Of the card, the fields and the button |
+| Ask search engines not to show the homepage | Adds `noindex`. Your short links are not affected |
 | Footer links | One per line: `Label \| address`. For example `Privacy \| https://example.com/privacy` or `Mail \| mailto:me@example.com` |
 
 ### Settings of YOURLS that count here too

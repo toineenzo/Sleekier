@@ -3,6 +3,15 @@
 Numbers like #35 refer to issues and pull requests of the original
 [Sleeky](https://github.com/Flynntes/Sleeky/issues).
 
+## Unreleased
+
+- The user, a logout button and the theme switch are at the bottom of the menu, above the version. On phones too.
+- Icons on the buttons to shorten, search and clear, and on the menu button on phones
+- Choose the fonts of the homepage and the admin from Google Fonts. The default fonts still come from your own site.
+- More settings for the homepage: logo size, corners, the texts in the field and on the button, and asking search engines
+  not to show it
+- The footer says "v3.0.0" instead of "v 3.0.0"
+
 ## 3.0.0 (2026-12-24)
 
 The first version as Sleekier, the successor of Sleeky 2.6.0.

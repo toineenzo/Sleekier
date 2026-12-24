@@ -28,11 +28,11 @@ The successor of <a href="https://github.com/Flynntes/Sleeky">Sleeky</a>.</p>
 - **A public homepage** where visitors shorten links, with a copy button, QR code and share button.
 - **Or something else on the homepage:** only your logo and text, a redirect to another site, or a login first.
 - **A clean admin** in light, dark, or whatever the device prefers. Everyone switches it in the menu, also on a phone.
-- **Your own look:** logos, favicon, colours, background image, texts and footer links.
+- **Your own look:** logos, favicon, colours, fonts, background image, texts and footer links.
 - **Spam protection** with Cloudflare Turnstile, hCaptcha or Google reCAPTCHA v3.
 
 You set all of this in the YOURLS admin. There are no config files to edit, and Sleekier itself loads nothing
-from other sites unless you turn on a captcha.
+from other sites unless you turn on a captcha or choose a font of Google Fonts.
 
 ![Settings page](docs/settings.png)
 

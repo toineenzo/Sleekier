@@ -14,12 +14,36 @@ for (const link of document.querySelectorAll('#share_tw, a.bookmarklet')) {
 	if (link.id === 'share_tw') link.title = 'Share on X';
 }
 
+// Room for an icon next to these buttons: an <input> can't have one itself
+for (const button of document.querySelectorAll('#add-button, #submit-sort, #submit-clear-filter')) {
+	const wrap = document.createElement('span');
+	wrap.className = 'sk-button';
+	button.replaceWith(wrap);
+	wrap.append(button);
+}
+
 // Light, dark or follow the device. PHP reads the cookie, so the next page starts in the right colours.
 for (const radio of document.querySelectorAll('[name="sk-theme"]')) {
 	radio.addEventListener('change', () => {
 		document.documentElement.style.colorScheme = radio.value === 'auto' ? 'light dark' : radio.value;
 		document.cookie = `sleekier_theme=${radio.value}; path=/; max-age=31536000; samesite=lax`;
 	});
+}
+
+// Show the name of a font in that font on the settings page
+for (const input of document.querySelectorAll('.sk-font input')) {
+	const show = () => {
+		const name = input.value.trim();
+		if (name && !['Open Sans', 'Montserrat'].includes(name)) {
+			const link = document.createElement('link');
+			link.rel = 'stylesheet';
+			link.href = `https://fonts.googleapis.com/css?family=${encodeURIComponent(name)}&display=swap`;
+			document.head.append(link);
+		}
+		input.style.fontFamily = `"${name || input.placeholder.replace(' (default)', '')}", system-ui, sans-serif`;
+	};
+	input.addEventListener('change', show);
+	show();
 }
 
 // Filters: YOURLS puts them below the table, as one run of text and fields. Move them above it in groups, and only

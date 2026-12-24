@@ -155,9 +155,11 @@ function sleekier_print_home( array $options, string $mode, array $result, bool 
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $e( $options['page_title'] ) ?></title>
     <meta name="description" content="<?= $e( strip_tags( $options['description'] ) ) ?>">
+    <?php if ( $options['noindex'] ): ?><meta name="robots" content="noindex"><?php endif ?>
     <link rel="icon" href="<?= $e( $favicon ) ?>">
+    <?= sleekier_font_tags( $options['home_font'], $options['heading_font'] ) ?>
     <link rel="stylesheet" href="<?= $e( sleekier_asset( 'home.css' ) ) ?>">
-    <style>:root{color-scheme:<?= $on_card === '#000000' ? 'light' : 'dark' ?>;--accent:<?= $options['accent'] ?>;--on-accent:<?= sleekier_ink( $options['accent'] ) ?>;--bg:<?= $options['home_bg'] ?>;--on-bg:<?= $image !== '' ? '#ffffff' : sleekier_ink( $options['home_bg'] ) ?>;--card:<?= $options['home_card'] ?>;--on-card:<?= $on_card ?>}</style>
+    <style>:root{color-scheme:<?= $on_card === '#000000' ? 'light' : 'dark' ?>;--accent:<?= $options['accent'] ?>;--on-accent:<?= sleekier_ink( $options['accent'] ) ?>;--bg:<?= $options['home_bg'] ?>;--on-bg:<?= $image !== '' ? '#ffffff' : sleekier_ink( $options['home_bg'] ) ?>;--card:<?= $options['home_card'] ?>;--on-card:<?= $on_card ?>;--logo:<?= $options['logo_size'] ?>;--corners:<?= $options['corners'] ?>;--font:'<?= $options['home_font'] ?: 'Open Sans' ?>';--heading-font:'<?= $options['heading_font'] ?: 'Montserrat' ?>'}</style>
 </head>
 <body>
     <?php if ( $image !== '' ): ?><img class="background" src="<?= $e( $image ) ?>" alt=""><?php endif ?>
@@ -190,8 +192,8 @@ function sleekier_print_home( array $options, string $mode, array $result, bool 
             <form id="shorten" method="post" action="<?= $e( $home ) ?>"<?= $captcha === 'recaptcha' ? ' data-recaptcha="' . $e( $options['captcha_site_key'] ) . '"' : '' ?>>
                 <?php yourls_nonce_field( $action ) ?>
                 <div class="row">
-                    <input type="text" inputmode="url" name="url" value="<?= $e( sleekier_post( 'url' ) ) ?>" placeholder="Paste a long link" aria-label="Long link" autocapitalize="none" autocomplete="off" spellcheck="false" required autofocus>
-                    <button type="submit">Shorten</button>
+                    <input type="text" inputmode="url" name="url" value="<?= $e( sleekier_post( 'url' ) ) ?>" placeholder="<?= $e( $options['placeholder'] ?: 'Paste a long link' ) ?>" aria-label="Long link" autocapitalize="none" autocomplete="off" spellcheck="false" required autofocus>
+                    <button type="submit"><?= $e( $options['button_text'] ?: 'Shorten' ) ?></button>
                 </div>
                 <?php if ( $options['custom_keyword'] ): ?>
                 <details<?= sleekier_post( 'keyword' ) !== '' ? ' open' : '' ?>>

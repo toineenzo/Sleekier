@@ -1,6 +1,7 @@
 The MIT License (MIT)
 
-Copyright (c) 2015 Flynn Tesoriero
+Copyright (c) 2015 Flynn Tesoriero (Sleeky)
+Copyright (c) 2026 Toine Rademacher (Sleekier)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

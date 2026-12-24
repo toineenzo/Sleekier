@@ -1,0 +1,107 @@
+/* Sleekier homepage. The colours come from the settings, see sleekier_print_home(). */
+
+@font-face { font-family: Montserrat; src: url(fonts/montserrat.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Open Sans"; src: url(fonts/open-sans.woff2) format("woff2"); font-weight: 300 800; font-display: swap; }
+
+:root {
+	--field: color-mix(in srgb, var(--on-card) 9%, var(--card));
+	--muted: color-mix(in srgb, var(--on-card) 72%, var(--card));
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	min-height: 100dvh;
+	display: grid;
+	align-items: center;
+	padding: 80px 16px 32px;
+	background: var(--bg);
+	color: var(--on-card);
+	font: 16px/1.6 "Open Sans", system-ui, sans-serif;
+}
+
+.background { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+
+main { width: 100%; max-width: 720px; margin: 0 auto; }
+
+.card { padding: 0 72px 40px; background: var(--card); border-radius: 8px; }
+
+/* The logo overlaps the top edge of the card */
+.logo { display: block; width: fit-content; margin: 0 auto -20px; translate: 0 -48px; }
+.logo img { display: block; height: 96px; max-width: 280px; object-fit: contain; }
+
+h1 { margin: 0 0 8px; font: 700 24px/1.3 Montserrat, sans-serif; text-align: center; text-wrap: balance; }
+p { margin: 0 0 20px; text-align: center; }
+.about { max-width: 52ch; margin-inline: auto; text-wrap: pretty; }
+.card a { color: inherit; text-underline-offset: 3px; }
+
+.row { display: flex; margin-top: 24px; }
+
+input {
+	flex: 1;
+	min-width: 0;
+	height: 52px;
+	padding: 0 16px;
+	border: 0;
+	border-radius: 6px 0 0 6px;
+	background: var(--field);
+	color: inherit;
+	font: inherit;
+}
+input::placeholder { color: var(--muted); opacity: 1; }
+
+.row button {
+	height: 52px;
+	min-width: 128px;
+	padding: 0 24px;
+	border: 0;
+	border-radius: 0 6px 6px 0;
+	background: var(--accent);
+	color: var(--on-accent);
+	font: 700 15px Montserrat, sans-serif;
+	cursor: pointer;
+	transition: background-color .15s;
+}
+.row button:hover { background: color-mix(in srgb, var(--accent) 85%, var(--on-card)); }
+
+:focus-visible { position: relative; z-index: 1; outline: 3px solid var(--on-card); outline-offset: 2px; }
+footer :focus-visible { outline-color: var(--on-bg); }
+
+details { margin-top: 12px; }
+summary { width: fit-content; padding: 6px 0; color: var(--muted); font-size: 14px; cursor: pointer; }
+.keyword { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.keyword span { max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.keyword input { height: 44px; border-radius: 6px; }
+
+.captcha { display: flex; justify-content: center; margin-top: 20px; }
+.captcha:empty { display: none; }
+
+.error { padding: 12px 16px; border-radius: 6px; background: #b3261e; color: #fff; overflow-wrap: anywhere; }
+
+#qr { width: 176px; margin: 28px auto 0; background: #fff; border-radius: 6px; }
+#qr svg { display: block; width: 100%; height: auto; }
+
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin: 24px 0 0; }
+.link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+footer { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 16px; padding: 0 4px; color: var(--on-bg); font-size: 15px; }
+footer a { color: inherit; font-weight: 700; text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+.background ~ main footer { padding: 8px 16px; border-radius: 6px; background: rgb(0 0 0 / .6); }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 600px) {
+	.card { padding: 0 20px 28px; }
+	.row { flex-direction: column; gap: 8px; }
+	.row input { flex: none; }
+	.row input, .row button { width: 100%; border-radius: 6px; }
+	footer { justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* { transition: none !important; }
+}

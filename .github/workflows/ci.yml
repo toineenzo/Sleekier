@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    - cron: '17 5 * * 1' # weekly, against the newest YOURLS release
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.6'] # oldest PHP that YOURLS supports, and the newest
+    env:
+      PHP_VERSION: ${{ matrix.php }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: PHP syntax
+        run: |
+          docker run --rm -v "$PWD:/app:ro" -w /app "php:$PHP_VERSION-cli" \
+            sh -c 'find index.php user tests -name "*.php" -print0 | xargs -0 -n1 php -l'
+
+      - name: Shell script
+        run: shellcheck --severity=warning tests/smoke.sh
+
+      - name: Use the newest YOURLS
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "YOURLS_VERSION=$(gh api repos/YOURLS/YOURLS/releases/latest -q .tag_name)" >> "$GITHUB_ENV"
+
+      - name: Smoke test on a real YOURLS
+        run: tests/smoke.sh

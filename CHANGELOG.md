@@ -10,6 +10,9 @@ Numbers like #35 refer to issues and pull requests of the original
 - Choose the fonts of the homepage and the admin from Google Fonts. The default fonts still come from your own site.
 - More settings for the homepage: logo size, corners, the texts in the field and on the button, and asking search engines
   not to show it
+- Sleekier speaks Dutch, German, French and Spanish. It follows `YOURLS_LANG` and leaves the translation of YOURLS alone.
+- Releases have a second ZIP with only the plugin, for Plugin Manager
+- Plugin Manager can update Sleekier. Before, it said the update succeeded but changed nothing.
 - The footer says "v3.0.0" instead of "v 3.0.0"
 
 ## 3.0.0 (2026-12-24)

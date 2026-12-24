@@ -66,6 +66,9 @@ function sleekier_admin_head() {
         yourls_esc_attr( sleekier_asset( 'admin.js' ) )
     );
 
+    $texts = [ 'filters' => sleekier__( 'Filters' ), 'active' => sleekier__( 'Filters (%s active)' ), 'share' => sleekier__( 'Share on X' ) ];
+    echo '<script>const sleekierTexts = ' . json_encode( $texts, JSON_HEX_TAG ) . "</script>\n";
+
     // YOURLS wipes the icons of disabled buttons, which are the ones of a link that is being edited
     echo '<style>';
     foreach ( [ 'stats' => 'chart_bar', 'share' => 'share', 'edit' => 'pencil', 'delete' => 'delete' ] as $button => $icon ) {
@@ -92,14 +95,14 @@ function sleekier_menu_end() {
     if ( yourls_is_private() && sleekier_logout_link() ) {
         echo '<li id="admin_menu_logout_link">' . sleekier_logout_link() . '</li>';
     }
-    echo '<li class="sk-theme"><fieldset><legend>Theme</legend>';
-    foreach ( [ 'light' => [ 'Light', 'Light' ], 'dark' => [ 'Dark', 'Dark' ], 'auto' => [ 'Auto', 'Follow the device' ] ] as $theme => [ $label, $title ] ) {
+    echo '<li class="sk-theme"><fieldset><legend>' . yourls_esc_html( sleekier__( 'Theme' ) ) . '</legend>';
+    foreach ( [ 'light' => sleekier__( 'Light' ), 'dark' => sleekier__( 'Dark' ), 'auto' => sleekier__( 'Auto' ) ] as $theme => $label ) {
         printf(
             '<label title="%s"><input type="radio" name="sk-theme" value="%s"%s><span>%s</span></label>',
-            $title,
+            yourls_esc_attr( $theme === 'auto' ? sleekier__( 'Follow the device' ) : $label ),
             $theme,
             $theme === sleekier_theme() ? ' checked' : '',
-            $label
+            yourls_esc_html( $label )
         );
     }
     echo '</fieldset></li>';
@@ -115,10 +118,11 @@ function sleekier_brand() {
         ? sleekier_url( $options['admin_logo'] )
         : sleekier_asset( sleekier_ink( $options['accent'] ) === '#ffffff' ? 'img/logo-white.svg' : 'img/logo-black.svg' );
     printf(
-        '<div class="sk-brand"><a href="%s"><img src="%s" alt="%s"></a><button type="button" class="sk-menu" aria-expanded="false" aria-controls="admin_menu">Menu</button></div>',
+        '<div class="sk-brand"><a href="%s"><img src="%s" alt="%s"></a><button type="button" class="sk-menu" aria-expanded="false" aria-controls="admin_menu">%s</button></div>',
         yourls_esc_attr( yourls_admin_url( 'index.php' ) ),
         yourls_esc_attr( $logo ),
-        yourls_esc_attr( $options['site_name'] )
+        yourls_esc_attr( $options['site_name'] ),
+        yourls_esc_html( sleekier__( 'Menu' ) )
     );
 }
 
@@ -150,7 +154,7 @@ function sleekier_admin_links( $links ) {
     }
     $links['homepage'] = [
         'url'    => yourls_site_url( false ) . '/',
-        'anchor' => 'View homepage',
+        'anchor' => yourls_esc_html( sleekier__( 'View homepage' ) ),
     ];
     return $links;
 }

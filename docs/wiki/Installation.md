@@ -6,7 +6,7 @@
 
 ## Install
 
-1. Download the ZIP of the [latest release](https://github.com/toineenzo/Sleekier/releases/latest) and unpack it.
+1. Download `sleekier-….zip` of the [latest release](https://github.com/toineenzo/Sleekier/releases/latest) and unpack it.
    Unpack it.
 2. Copy `index.php` and the `user` folder into the folder where YOURLS is installed, the one that contains
    `yourls-loader.php`. Choose *merge* if your program asks what to do with the existing `user` folder.
@@ -27,6 +27,14 @@ your YOURLS folder
 
 If there already was an `index.php`, you had another homepage. Keep a copy of it before you replace it.
 
+### With Plugin Manager
+
+[Plugin Manager](https://github.com/gioxx/YOURLS-PluginManager) installs plugins from the YOURLS admin. Upload
+`sleekier-plugin-….zip` there, the one with only the plugin, and activate Sleekier.
+
+A plugin can't put a file in the folder of YOURLS itself. So if you want the homepage of Sleekier too, copy
+[index.php](https://github.com/toineenzo/Sleekier/blob/main/index.php) there yourself.
+
 ### Only the admin theme
 
 Copy `user` and skip `index.php`. The homepage settings then have no effect.
@@ -35,6 +43,12 @@ Copy `user` and skip `index.php`. The homepage settings then have no effect.
 
 Images you upload on the settings page go to `user/sleekier/`. The web server needs permission to create that folder. If
 it can't, the settings page tells you. You can also enter the address of an image that is already online.
+
+### Language
+
+Sleekier follows `YOURLS_LANG` in `user/config.php`. It has its own texts in English, Dutch (`nl_NL`), German (`de_DE`),
+French (`fr_FR`) and Spanish (`es_ES`). The rest of the admin is translated by the
+[translation of YOURLS](https://github.com/YOURLS/awesome#translations) that you installed, Sleekier doesn't change it.
 
 ## Update
 

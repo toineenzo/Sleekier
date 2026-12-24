@@ -13,7 +13,7 @@ function sleekier_handle_settings_form() {
 
     // PHP throws away the whole form, nonce included, when it is larger than post_max_size
     if ( !$_POST && (int) ( $_SERVER['CONTENT_LENGTH'] ?? 0 ) > 0 ) {
-        sleekier_form_errors( [ 'The images are too large for this server together. Nothing was saved.' ] );
+        sleekier_form_errors( [ sleekier__( 'The images are too large for this server together. Nothing was saved.' ) ] );
         return;
     }
 
@@ -43,13 +43,13 @@ function sleekier_settings_page() {
 
     echo '<main role="main" class="sk-settings"><h2>Sleekier</h2>';
     if ( $errors = sleekier_form_errors() ) {
-        echo '<div class="sk-message sk-error" role="alert"><p>Not everything could be saved:</p><ul>';
+        echo '<div class="sk-message sk-error" role="alert"><p>' . yourls_esc_html( sleekier__( 'Not everything could be saved:' ) ) . '</p><ul>';
         foreach ( $errors as $error ) {
             echo '<li>' . yourls_esc_html( $error ) . '</li>';
         }
         echo '</ul></div>';
     } elseif ( isset( $_GET['saved'] ) ) {
-        echo '<p class="sk-message" role="status">Settings saved.</p>';
+        echo '<p class="sk-message" role="status">' . yourls_esc_html( sleekier__( 'Settings saved.' ) ) . '</p>';
     }
 
     echo '<form method="post" action="' . yourls_esc_attr( yourls_admin_url( 'plugins.php?page=sleekier_settings' ) ) . '" enctype="multipart/form-data">';
@@ -60,7 +60,7 @@ function sleekier_settings_page() {
     }
     echo '</datalist>';
     foreach ( sleekier_fields() as $section => $fields ) {
-        echo '<fieldset><legend>' . yourls_esc_html( $section ) . '</legend>';
+        echo '<fieldset><legend>' . yourls_esc_html( sleekier__( $section ) ) . '</legend>';
         if ( $section === 'Homepage' && ( $notice = sleekier_home_notice() ) !== '' ) {
             echo '<p class="sk-message">' . $notice . '</p>';
         }
@@ -69,19 +69,24 @@ function sleekier_settings_page() {
         }
         echo '</fieldset>';
     }
-    echo '<p><input type="submit" class="button primary" value="Save settings"></p></form></main>';
+    echo '<p><input type="submit" class="button primary" value="' . yourls_esc_attr( sleekier__( 'Save settings' ) ) . '"></p></form></main>';
 }
 
 /** HTML that tells why the homepage settings have no effect on this site, or ''. */
 function sleekier_home_notice(): string {
     // https://github.com/toineenzo/YOURLS-Link-Front-Page answers before our index.php gets its turn
     if ( function_exists( 'lfp_get_global' ) && !empty( lfp_get_global()['enabled'] ) ) {
-        return 'Your homepage now comes from the plugin Link Front Page, so these settings have no effect. To use them, turn off <strong>Link Front Page is on</strong> in <a href="'
-            . yourls_esc_attr( yourls_admin_url( 'plugins.php?page=lfp' ) ) . '">its settings</a>.';
+        return sleekier__(
+            'Your homepage now comes from the plugin Link Front Page, so these settings have no effect. To use them, turn off <strong>Link Front Page is on</strong> in <a href="%s">its settings</a>.',
+            yourls_esc_attr( yourls_admin_url( 'plugins.php?page=lfp' ) )
+        );
     }
     if ( !str_contains( (string) @file_get_contents( YOURLS_ABSPATH . '/index.php' ), 'sleekier_home' ) ) {
-        return 'Your homepage is not the one of Sleekier, so these settings have no effect. To use them, copy <code>index.php</code> of Sleekier to <code>'
-            . yourls_esc_html( YOURLS_ABSPATH ) . '</code>.';
+        return sleekier__(
+            'Your homepage is not the one of Sleekier, so these settings have no effect. To use them, copy <a href="%s">index.php</a> of Sleekier to <code>%s</code>.',
+            'https://github.com/toineenzo/Sleekier/blob/main/index.php',
+            yourls_esc_html( YOURLS_ABSPATH )
+        );
     }
     return '';
 }
@@ -108,18 +113,18 @@ function sleekier_print_field( string $key, array $field, string $value ) {
             echo "$label <input type=\"color\" value=\"$safe\" $attr>";
             break;
         case 'font':
-            echo "$label <input type=\"text\" class=\"text\" size=\"50\" list=\"sk-fonts\" placeholder=\"{$field['placeholder']} (default)\" value=\"$safe\" $attr>";
+            echo "$label <input type=\"text\" class=\"text\" size=\"50\" list=\"sk-fonts\" placeholder=\"" . yourls_esc_attr( sleekier__( '%s (default)', $field['placeholder'] ) ) . "\" data-default=\"{$field['placeholder']}\" value=\"$safe\" $attr>";
             break;
         case 'html':
         case 'links':
             echo "$label <textarea class=\"text\" rows=\"4\" cols=\"60\" $attr>" . yourls_esc_textarea( $value ) . '</textarea>';
             break;
         case 'image':
-            echo "$label <input type=\"text\" class=\"text\" size=\"50\" placeholder=\"https://… (empty for the default)\" value=\"$safe\" $attr>";
-            echo ' <input type="file" name="' . $key . '_file" accept="image/png,image/jpeg,image/gif,image/webp,.ico" aria-label="Upload: ' . yourls_esc_attr( $field['label'] ) . '">';
+            echo "$label <input type=\"text\" class=\"text\" size=\"50\" placeholder=\"" . yourls_esc_attr( sleekier__( 'https://… (empty for the default)' ) ) . "\" value=\"$safe\" $attr>";
+            echo ' <input type="file" name="' . $key . '_file" accept="image/png,image/jpeg,image/gif,image/webp,.ico" aria-label="' . yourls_esc_attr( sleekier__( 'Upload: %s', $field['label'] ) ) . '">';
             break;
         case 'secret':
-            echo "$label <input type=\"password\" class=\"text\" size=\"50\" autocomplete=\"off\" placeholder=\"" . ( $value !== '' ? 'Saved. Leave empty to keep it.' : '' ) . "\" $attr>";
+            echo "$label <input type=\"password\" class=\"text\" size=\"50\" autocomplete=\"off\" placeholder=\"" . ( $value !== '' ? yourls_esc_attr( sleekier__( 'Saved. Leave empty to keep it.' ) ) : '' ) . "\" $attr>";
             break;
         default:
             echo "$label <input type=\"text\" class=\"text\" size=\"50\" placeholder=\"" . yourls_esc_attr( $field['placeholder'] ?? '' ) . "\" value=\"$safe\" $attr>";

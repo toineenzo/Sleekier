@@ -214,11 +214,18 @@ has 'notice when Link Front Page has the homepage' "$(admin "$site/admin/plugins
 compose exec -T web mv s/index.php s/index.bak
 config "s/SECONDS', 60/SECONDS', 0/; s/PRIVATE', true/PRIVATE', false/; /lfp_get_global/d"
 page="$(admin "$site/admin/plugins.php?page=sleekier_settings")"
-has 'notice when index.php is not ours' "$page" 'copy <code>index.php</code>'
+has 'notice when index.php is not ours' "$page" 'index.php</a> of Sleekier'
 has 'public YOURLS is explained' "$page" 'because your statistics are public'
 compose exec -T web mv s/index.bak s/index.php
 has 'homepage works on a public YOURLS' "$(shorten 'https://example.com/twelve')" '+">Statistics</a>'
-config "s/PRIVATE', false/PRIVATE', true/"
+config "s/PRIVATE', false/PRIVATE', true/; s/LANG', ''/LANG', 'nl_BE'/"
+page="$(visitor "$site/")"
+has 'homepage follows the language of YOURLS' "$page" '<html lang="nl">'
+has 'homepage is translated' "$page" 'placeholder="Plak een lange link"'
+has 'settings are translated' "$(settings)" 'Instellingen opgeslagen.'
+missing="$(compose exec -T web php /dev/stdin s/user/plugins/sleekier <"$here/languages.php")"
+if [[ "$missing" =~ ^[0-9]+\ texts\ checked$ ]]; then pass 'every text is translated'; else fail "translations: $missing"; fi
+config "s/LANG', 'nl_BE'/LANG', ''/"
 
 echo '--- the rest of YOURLS'
 settings >/dev/null

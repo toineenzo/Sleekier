@@ -9,6 +9,26 @@
 // No direct call
 if ( !defined( 'YOURLS_ABSPATH' ) ) die();
 
+/** Language for our own texts: the one of YOURLS (YOURLS_LANG) if we have it, or else English. */
+function sleekier_language(): string {
+    $language = strtolower( substr( (string) yourls_get_locale(), 0, 2 ) );
+    return in_array( $language, [ 'nl', 'de', 'fr', 'es' ], true ) ? $language : 'en';
+}
+
+/**
+ * Translate one of our own texts, with sprintf() for the arguments.
+ *
+ * Plain PHP arrays in languages/ and not a .mo file, so there is nothing to compile and the translation of YOURLS itself
+ * stays out of it.
+ */
+function sleekier__( string $text, ...$args ): string {
+    static $texts = [];
+    $language = sleekier_language();
+    $texts[ $language ] ??= $language === 'en' ? [] : require __DIR__ . "/languages/$language.php";
+    $text = $texts[ $language ][ $text ] ?? $text;
+    return $args ? sprintf( $text, ...$args ) : $text;
+}
+
 /** Suggestions for the font settings. Any other name on fonts.google.com works too. */
 const SLEEKIER_FONTS = 'Abril Fatface, Alfa Slab One, Anton, Architects Daughter, Archivo, Barlow, Be Vietnam Pro, Bebas Neue, Bitter,
     Black Ops One, Bowlby One, Bungee, Cabin, Cardo, Cascadia Code, Caveat, Cormorant Garamond, Crimson Pro,
@@ -29,70 +49,70 @@ const SLEEKIER_FONTS = 'Abril Fatface, Alfa Slab One, Anton, Architects Daughter
 function sleekier_fields(): array {
     return [
         'Branding' => [
-            'site_name'   => [ 'type' => 'text', 'label' => 'Site name', 'default' => 'Sleekier', 'help' => 'Shown in the homepage footer and used as the alternative text of your logo.' ],
-            'page_title'  => [ 'type' => 'text', 'label' => 'Browser title', 'default' => 'Sleekier URL shortener' ],
-            'description' => [ 'type' => 'html', 'label' => 'Homepage text', 'default' => 'Paste a long link and get a short one back.', 'help' => 'You can use links, <strong>, <em> and <br>.' ],
-            'home_logo'   => [ 'type' => 'image', 'label' => 'Homepage logo', 'default' => '' ],
-            'logo_size'   => [ 'type' => 'choice', 'label' => 'Homepage logo size', 'default' => '96px', 'choices' => [
-                '64px'  => 'Small',
-                '96px'  => 'Normal',
-                '144px' => 'Large',
+            'site_name'   => [ 'type' => 'text', 'label' => sleekier__( 'Site name' ), 'default' => 'Sleekier', 'help' => sleekier__( 'Shown in the homepage footer and used as the alternative text of your logo.' ) ],
+            'page_title'  => [ 'type' => 'text', 'label' => sleekier__( 'Browser title' ), 'default' => sleekier__( 'Sleekier URL shortener' ) ],
+            'description' => [ 'type' => 'html', 'label' => sleekier__( 'Homepage text' ), 'default' => sleekier__( 'Paste a long link and get a short one back.' ), 'help' => sleekier__( 'You can use links, <strong>, <em> and <br>.' ) ],
+            'home_logo'   => [ 'type' => 'image', 'label' => sleekier__( 'Homepage logo' ), 'default' => '', 'help' => sleekier__( 'Uploads are kept in user/sleekier, so they stay when you update Sleekier.' ) ],
+            'logo_size'   => [ 'type' => 'choice', 'label' => sleekier__( 'Homepage logo size' ), 'default' => '96px', 'choices' => [
+                '64px'  => sleekier__( 'Small' ),
+                '96px'  => sleekier__( 'Normal' ),
+                '144px' => sleekier__( 'Large' ),
             ] ],
-            'admin_logo'  => [ 'type' => 'image', 'label' => 'Admin and login logo', 'default' => '', 'help' => 'Sits on the accent colour.' ],
-            'favicon'     => [ 'type' => 'image', 'label' => 'Favicon', 'default' => '' ],
+            'admin_logo'  => [ 'type' => 'image', 'label' => sleekier__( 'Admin and login logo' ), 'default' => '', 'help' => sleekier__( 'Sits on the accent colour.' ) ],
+            'favicon'     => [ 'type' => 'image', 'label' => sleekier__( 'Favicon' ), 'default' => '' ],
         ],
         'Colours' => [
-            'admin_theme' => [ 'type' => 'choice', 'label' => 'Admin theme', 'default' => 'auto', 'help' => 'Everyone can pick light or dark for their own browser in the menu.', 'choices' => [
-                'auto'  => 'Follow the device',
-                'light' => 'Light',
-                'dark'  => 'Dark',
-                'off'   => 'Original YOURLS look',
+            'admin_theme' => [ 'type' => 'choice', 'label' => sleekier__( 'Admin theme' ), 'default' => 'auto', 'help' => sleekier__( 'Everyone can pick light or dark for their own browser in the menu.' ), 'choices' => [
+                'auto'  => sleekier__( 'Follow the device' ),
+                'light' => sleekier__( 'Light' ),
+                'dark'  => sleekier__( 'Dark' ),
+                'off'   => sleekier__( 'Original YOURLS look' ),
             ] ],
-            'accent'      => [ 'type' => 'colour', 'label' => 'Accent', 'default' => '#0b63d6', 'help' => 'Buttons and highlights, on the homepage and in the admin.' ],
-            'home_bg'     => [ 'type' => 'colour', 'label' => 'Homepage background', 'default' => '#0b63d6' ],
-            'home_card'   => [ 'type' => 'colour', 'label' => 'Homepage card', 'default' => '#ffffff', 'help' => 'The text colour adjusts itself to stay readable.' ],
-            'home_image'  => [ 'type' => 'image', 'label' => 'Homepage background image', 'default' => '' ],
+            'accent'      => [ 'type' => 'colour', 'label' => sleekier__( 'Accent' ), 'default' => '#0b63d6', 'help' => sleekier__( 'Buttons and highlights, on the homepage and in the admin.' ) ],
+            'home_bg'     => [ 'type' => 'colour', 'label' => sleekier__( 'Homepage background' ), 'default' => '#0b63d6' ],
+            'home_card'   => [ 'type' => 'colour', 'label' => sleekier__( 'Homepage card' ), 'default' => '#ffffff', 'help' => sleekier__( 'The text colour adjusts itself to stay readable.' ) ],
+            'home_image'  => [ 'type' => 'image', 'label' => sleekier__( 'Homepage background image' ), 'default' => '' ],
         ],
         'Fonts' => [
-            'home_font'    => [ 'type' => 'font', 'label' => 'Homepage text', 'default' => '', 'placeholder' => 'Open Sans', 'help' => 'Choose one from the list or enter any name on fonts.google.com. Browsers then load it from Google, which sees the IP address of your visitors. The default fonts come from your own site.' ],
-            'heading_font' => [ 'type' => 'font', 'label' => 'Homepage titles and buttons', 'default' => '', 'placeholder' => 'Montserrat' ],
-            'admin_font'   => [ 'type' => 'font', 'label' => 'Admin and login', 'default' => '', 'placeholder' => 'Open Sans' ],
+            'home_font'    => [ 'type' => 'font', 'label' => sleekier__( 'Homepage text' ), 'default' => '', 'placeholder' => 'Open Sans', 'help' => sleekier__( 'Choose one from the list or enter any name on fonts.google.com. Browsers then load it from Google, which sees the IP address of your visitors. The default fonts come from your own site.' ) ],
+            'heading_font' => [ 'type' => 'font', 'label' => sleekier__( 'Homepage titles and buttons' ), 'default' => '', 'placeholder' => 'Montserrat' ],
+            'admin_font'   => [ 'type' => 'font', 'label' => sleekier__( 'Admin and login' ), 'default' => '', 'placeholder' => 'Open Sans' ],
         ],
         'Homepage' => [
-            'home_mode'      => [ 'type' => 'choice', 'label' => 'Visitors see', 'default' => 'shorten', 'choices' => [
-                'shorten'  => 'The form to shorten a link',
-                'landing'  => 'Your logo and text, without the form',
-                'redirect' => 'Another page (redirect)',
+            'home_mode'      => [ 'type' => 'choice', 'label' => sleekier__( 'Visitors see' ), 'default' => 'shorten', 'choices' => [
+                'shorten'  => sleekier__( 'The form to shorten a link' ),
+                'landing'  => sleekier__( 'Your logo and text, without the form' ),
+                'redirect' => sleekier__( 'Another page (redirect)' ),
             ] ],
-            'redirect_url'   => [ 'type' => 'url', 'label' => 'Redirect to', 'default' => '' ],
-            'require_login'  => [ 'type' => 'bool', 'label' => 'Only logged-in users can shorten links', 'default' => '', 'help' => defined( 'YOURLS_PRIVATE' ) && YOURLS_PRIVATE
-                ? 'Without this anyone can shorten links here, even though your YOURLS is private.'
-                : 'Your YOURLS is public (YOURLS_PRIVATE in config.php), so anyone can still shorten links in the admin.' ],
-            'placeholder'    => [ 'type' => 'text', 'label' => 'Text in the empty field', 'default' => '', 'placeholder' => 'Paste a long link' ],
-            'button_text'    => [ 'type' => 'text', 'label' => 'Text on the button', 'default' => '', 'placeholder' => 'Shorten' ],
-            'custom_keyword' => [ 'type' => 'bool', 'label' => 'Let visitors choose their own short link', 'default' => '1' ],
-            'show_stats'     => [ 'type' => 'bool', 'label' => 'Link to the statistics after shortening', 'default' => '1', 'help' => sleekier_stats_are_private()
-                ? 'Only logged-in users see it, because your statistics are private.'
-                : 'Everyone sees it, because your statistics are public.' ],
-            'show_qr'        => [ 'type' => 'bool', 'label' => 'Show a QR code after shortening', 'default' => '1' ],
-            'show_share'     => [ 'type' => 'bool', 'label' => 'Show a share button after shortening', 'default' => '1', 'help' => 'Appears in browsers that support sharing.' ],
-            'corners'        => [ 'type' => 'choice', 'label' => 'Corners', 'default' => '8px', 'choices' => [
-                '0px'  => 'Square',
-                '8px'  => 'Slightly rounded',
-                '20px' => 'Round',
+            'redirect_url'   => [ 'type' => 'url', 'label' => sleekier__( 'Redirect to' ), 'default' => '' ],
+            'require_login'  => [ 'type' => 'bool', 'label' => sleekier__( 'Only logged-in users can shorten links' ), 'default' => '', 'help' => defined( 'YOURLS_PRIVATE' ) && YOURLS_PRIVATE
+                ? sleekier__( 'Without this anyone can shorten links here, even though your YOURLS is private.' )
+                : sleekier__( 'Your YOURLS is public (YOURLS_PRIVATE in config.php), so anyone can still shorten links in the admin.' ) ],
+            'placeholder'    => [ 'type' => 'text', 'label' => sleekier__( 'Text in the empty field' ), 'default' => '', 'placeholder' => sleekier__( 'Paste a long link' ) ],
+            'button_text'    => [ 'type' => 'text', 'label' => sleekier__( 'Text on the button' ), 'default' => '', 'placeholder' => sleekier__( 'Shorten' ) ],
+            'custom_keyword' => [ 'type' => 'bool', 'label' => sleekier__( 'Let visitors choose their own short link' ), 'default' => '1' ],
+            'show_stats'     => [ 'type' => 'bool', 'label' => sleekier__( 'Link to the statistics after shortening' ), 'default' => '1', 'help' => sleekier_stats_are_private()
+                ? sleekier__( 'Only logged-in users see it, because your statistics are private.' )
+                : sleekier__( 'Everyone sees it, because your statistics are public.' ) ],
+            'show_qr'        => [ 'type' => 'bool', 'label' => sleekier__( 'Show a QR code after shortening' ), 'default' => '1' ],
+            'show_share'     => [ 'type' => 'bool', 'label' => sleekier__( 'Show a share button after shortening' ), 'default' => '1', 'help' => sleekier__( 'Appears in browsers that support sharing.' ) ],
+            'corners'        => [ 'type' => 'choice', 'label' => sleekier__( 'Corners' ), 'default' => '8px', 'choices' => [
+                '0px'  => sleekier__( 'Square' ),
+                '8px'  => sleekier__( 'Slightly rounded' ),
+                '20px' => sleekier__( 'Round' ),
             ] ],
-            'noindex'        => [ 'type' => 'bool', 'label' => 'Ask search engines not to show the homepage', 'default' => '' ],
-            'footer_links'   => [ 'type' => 'links', 'label' => 'Footer links', 'default' => 'Admin | /admin/', 'help' => 'One per line: Label | address' ],
+            'noindex'        => [ 'type' => 'bool', 'label' => sleekier__( 'Ask search engines not to show the homepage' ), 'default' => '' ],
+            'footer_links'   => [ 'type' => 'links', 'label' => sleekier__( 'Footer links' ), 'default' => 'Admin | /admin/', 'help' => sleekier__( 'One per line: Label | address' ) ],
         ],
         'Spam protection' => [
-            'captcha'          => [ 'type' => 'choice', 'label' => 'Captcha on the homepage', 'default' => 'none', 'choices' => [
-                'none'      => 'None',
+            'captcha'          => [ 'type' => 'choice', 'label' => sleekier__( 'Captcha on the homepage' ), 'default' => 'none', 'choices' => [
+                'none'      => sleekier__( 'None' ),
                 'turnstile' => 'Cloudflare Turnstile',
                 'hcaptcha'  => 'hCaptcha',
                 'recaptcha' => 'Google reCAPTCHA v3',
             ] ],
-            'captcha_site_key' => [ 'type' => 'text', 'label' => 'Site key', 'default' => '' ],
-            'captcha_secret'   => [ 'type' => 'secret', 'label' => 'Secret key', 'default' => '' ],
+            'captcha_site_key' => [ 'type' => 'text', 'label' => sleekier__( 'Site key' ), 'default' => '' ],
+            'captcha_secret'   => [ 'type' => 'secret', 'label' => sleekier__( 'Secret key' ), 'default' => '' ],
         ],
     ];
 }
@@ -310,10 +330,10 @@ function sleekier_save( array $post, array $files ): array {
         }
         if ( $clean === null ) {
             $errors[] = $field['label'] . ': ' . match ( $field['type'] ) {
-                'links'        => 'write each line as "Label | address", where the address starts with https://, mailto: or /.',
-                'url', 'image' => 'enter an address that starts with https:// or /.',
-                'font'         => 'Google Fonts does not have this one. Enter the name exactly as on fonts.google.com, with capitals.',
-                default        => 'this value is not valid.',
+                'links'        => sleekier__( 'write each line as "Label | address", where the address starts with https://, mailto: or /.' ),
+                'url', 'image' => sleekier__( 'enter an address that starts with https:// or /.' ),
+                'font'         => sleekier__( 'Google Fonts does not have this one. Enter the name exactly as on fonts.google.com, with capitals.' ),
+                default        => sleekier__( 'this value is not valid.' ),
             };
             continue;
         }
@@ -321,10 +341,10 @@ function sleekier_save( array $post, array $files ): array {
     }
 
     if ( $options['home_mode'] === 'redirect' && sleekier_redirect_target( $options ) === '' ) {
-        $errors[] = 'Redirect to: enter an address other than this homepage. Until then visitors see your logo and text.';
+        $errors[] = sleekier__( 'Redirect to: enter an address other than this homepage. Until then visitors see your logo and text.' );
     }
     if ( $options['captcha'] !== 'none' && ( $options['captcha_site_key'] === '' || $options['captcha_secret'] === '' ) ) {
-        $errors[] = 'Spam protection: enter both keys. Until then nobody can shorten links on the homepage.';
+        $errors[] = sleekier__( 'Spam protection: enter both keys. Until then nobody can shorten links on the homepage.' );
     }
 
     yourls_update_option( 'sleekier_settings', $options );
@@ -342,10 +362,10 @@ function sleekier_save( array $post, array $files ): array {
  */
 function sleekier_store_upload( array $file ): string {
     if ( in_array( $file['error'], [ UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ], true ) || $file['size'] > 2 * 1024 * 1024 ) {
-        throw new RuntimeException( 'the image is too large. The maximum is 2 MB, or less if your server says so.' );
+        throw new RuntimeException( sleekier__( 'the image is too large. The maximum is 2 MB, or less if your server says so.' ) );
     }
     if ( $file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file( $file['tmp_name'] ) ) {
-        throw new RuntimeException( 'the upload failed. Try again.' );
+        throw new RuntimeException( sleekier__( 'the upload failed. Try again.' ) );
     }
 
     $types = [
@@ -357,13 +377,13 @@ function sleekier_store_upload( array $file ): string {
     ];
     $info = @getimagesize( $file['tmp_name'] );
     if ( !$info || !isset( $types[ $info[2] ] ) ) {
-        throw new RuntimeException( 'use a PNG, JPG, GIF, WebP or ICO image. For an SVG, enter its address instead.' );
+        throw new RuntimeException( sleekier__( 'use a PNG, JPG, GIF, WebP or ICO image. For an SVG, enter its address instead.' ) );
     }
 
     $dir  = YOURLS_USERDIR . '/sleekier';
     $name = bin2hex( random_bytes( 8 ) ) . '.' . $types[ $info[2] ];
     if ( ( !is_dir( $dir ) && !@mkdir( $dir, 0755 ) ) || !@move_uploaded_file( $file['tmp_name'], "$dir/$name" ) ) {
-        throw new RuntimeException( "could not write to $dir. Make the folder writable, or enter the address of an image instead." );
+        throw new RuntimeException( sleekier__( 'could not write to %s. Make the folder writable, or enter the address of an image instead.', $dir ) );
     }
     // Without the domain, so it keeps working when YOURLS moves
     return str_replace( rtrim( YOURLS_SITE, '/' ), '', YOURLS_USERURL ) . "/sleekier/$name";

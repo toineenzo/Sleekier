@@ -22,8 +22,8 @@ jobs:
 
       - name: Tag matches the plugin version
         run: |
-          grep -qxF "Version: ${TAG#v}" user/plugins/sleekier/plugin.php
-          grep -qF "const SLEEKIER_VERSION = '${TAG#v}';" user/plugins/sleekier/plugin.php
+          grep -qxF "Version: ${TAG#v}" sleekier/plugin.php
+          grep -qF "const SLEEKIER_VERSION = '${TAG#v}';" sleekier/plugin.php
 
       - name: Release notes from the changelog
         run: |
@@ -35,5 +35,11 @@ jobs:
 
       - name: Publish
         run: |
+          cp LICENSE.md sleekier/
+          zip -r "sleekier-plugin-${TAG#v}.zip" sleekier
+          mkdir -p user/plugins && mv sleekier user/plugins/
           zip -r "sleekier-${TAG#v}.zip" index.php user LICENSE.md
-          gh release create "$TAG" "sleekier-${TAG#v}.zip" --verify-tag --notes-file notes.md --title "Sleekier ${TAG#v}"
+          gh release create "$TAG" \
+            "sleekier-${TAG#v}.zip#sleekier-${TAG#v}.zip: plugin and homepage" \
+            "sleekier-plugin-${TAG#v}.zip#sleekier-plugin-${TAG#v}.zip: only the plugin, for a plugin manager" \
+            --verify-tag --notes-file notes.md --title "Sleekier ${TAG#v}"

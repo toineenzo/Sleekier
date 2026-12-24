@@ -11,7 +11,7 @@ menuButton?.addEventListener('click', () => {
 // YOURLS still says Twitter: in the share box and on the Tools page
 for (const link of document.querySelectorAll('#share_tw, a.bookmarklet')) {
 	link.textContent = link.textContent.replace('Twitter', 'X');
-	if (link.id === 'share_tw') link.title = 'Share on X';
+	if (link.id === 'share_tw') link.title = sleekierTexts.share;
 }
 
 // Room for an icon next to these buttons: an <input> can't have one itself
@@ -40,7 +40,7 @@ for (const input of document.querySelectorAll('.sk-font input')) {
 			link.href = `https://fonts.googleapis.com/css?family=${encodeURIComponent(name)}&display=swap`;
 			document.head.append(link);
 		}
-		input.style.fontFamily = `"${name || input.placeholder.replace(' (default)', '')}", system-ui, sans-serif`;
+		input.style.fontFamily = `"${name || input.dataset.default}", system-ui, sans-serif`;
 	};
 	input.addEventListener('change', show);
 	show();
@@ -92,8 +92,9 @@ if (filters) {
 	const active = ['search', 'click_limit', 'date_first'].filter((name) => form.elements[name]?.value).length;
 	const box = document.createElement('details');
 	box.className = 'sk-filters';
-	box.innerHTML = `<summary>Filters${active ? ` (${active} active)` : ''}</summary>`;
-	box.append(filters);
+	const summary = document.createElement('summary');
+	summary.textContent = active ? sleekierTexts.active.replace('%s', active) : sleekierTexts.filters;
+	box.append(summary, filters);
 	document.querySelector('#main_table').before(box);
 
 	const wide = matchMedia('(min-width: 901px)');

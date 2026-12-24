@@ -19,6 +19,7 @@ if (form && form.dataset.recaptcha) {
 
 if (result) {
 	const copyButton = document.getElementById('copy');
+	const copyText = copyButton.textContent;
 	const shareButton = document.getElementById('share');
 	const qr = document.getElementById('qr');
 
@@ -32,8 +33,8 @@ if (result) {
 			result.select();
 			copied = document.execCommand('copy');
 		}
-		copyButton.textContent = copied ? 'Copied' : 'Press Ctrl+C';
-		setTimeout(() => { copyButton.textContent = 'Copy'; }, 2000);
+		copyButton.textContent = copied ? copyButton.dataset.copied : copyButton.dataset.failed;
+		setTimeout(() => { copyButton.textContent = copyText; }, 2000);
 	});
 
 	if (shareButton && navigator.share) {

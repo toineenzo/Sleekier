@@ -31,8 +31,9 @@ This installs YOURLS with Sleekier, runs all tests, and leaves the site running 
 
 ## Releasing (maintainer)
 
-1. Change the version in the header and in `SLEEKIER_VERSION` in `user/plugins/sleekier/plugin.php`.
+1. Change the version in the header and in `SLEEKIER_VERSION` in `sleekier/plugin.php`.
 2. Rename *Unreleased* in `CHANGELOG.md` to that version. This part becomes the text of the release.
 3. Merge, then push a tag: `git tag v3.1.0 && git push origin v3.1.0`.
 
-The release workflow checks the version, runs the tests and publishes the release with a ZIP file.
+The release workflow checks the version, runs the tests and publishes the release with two ZIP files: the plugin with
+`index.php`, and only the plugin.

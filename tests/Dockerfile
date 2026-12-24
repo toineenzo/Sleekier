@@ -10,6 +10,6 @@ RUN mkdir /var/www/html/s \
 COPY tests/yourls-config.php /var/www/html/s/user/config.php
 COPY tests/htaccess /var/www/html/s/.htaccess
 COPY index.php /var/www/html/s/index.php
-COPY user/plugins/sleekier/ /var/www/html/s/user/plugins/sleekier/
+COPY sleekier/ /var/www/html/s/user/plugins/sleekier/
 RUN chown -R www-data:www-data /var/www/html \
  && printf 'display_errors=On\nerror_reporting=E_ALL\n' > /usr/local/etc/php/conf.d/dev.ini

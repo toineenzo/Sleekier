@@ -5,16 +5,18 @@ no Composer, npm, Sass or build step, and please keep it that way.
 
 ## Layout
 
-The repository mirrors a YOURLS install: installing is copying `index.php` and `user/` into it.
+`index.php` goes in the YOURLS root, `sleekier/` in `user/plugins/`. Keep `sleekier/` in the root of the repository: Plugin
+Manager for YOURLS updates from the source code and doesn't look deeper.
 
 | Path | What |
 | --- | --- |
 | `index.php` | Homepage entry point, only calls `sleekier_home()` |
-| `user/plugins/sleekier/plugin.php` | Plugin header and all hooks into the admin |
-| `user/plugins/sleekier/settings.php` | List of settings, validation, storage, uploads, import of old Sleeky settings |
-| `user/plugins/sleekier/settings-page.php` | The settings form |
-| `user/plugins/sleekier/home.php` | Homepage: modes, shortening, captcha, HTML |
-| `user/plugins/sleekier/assets/` | CSS, JavaScript, fonts, logos. `qrcode.js` is third-party, don't edit it |
+| `sleekier/plugin.php` | Plugin header and all hooks into the admin |
+| `sleekier/settings.php` | List of settings, validation, storage, uploads, import of old Sleeky settings |
+| `sleekier/settings-page.php` | The settings form |
+| `sleekier/home.php` | Homepage: modes, shortening, captcha, HTML |
+| `sleekier/assets/` | CSS, JavaScript, fonts, logos. `qrcode.js` is third-party, don't edit it |
+| `sleekier/languages/` | Translations, one PHP array per language |
 | `docs/wiki/` | The GitHub wiki, published by a workflow. Update it when a setting changes |
 | `tests/smoke.sh` | All tests: installs YOURLS in Docker and uses it with curl |
 
@@ -42,6 +44,7 @@ browser, in light and dark, and at a width of 390 pixels.
 - **URLs:** stored values that start with `/` are relative to the YOURLS address, use `sleekier_url()`. YOURLS may run in a
   subfolder, the tests do so on purpose.
 - **Colours in `admin.css`** use `light-dark()` and the variables at the top. Text on the accent colour uses `--on-accent`.
-- PHP 8.1 is the minimum. Interface text is English, in plain words.
+- PHP 8.1 is the minimum. Interface text is English, in plain words, inside `sleekier__()`. Add the translation to every file
+  in `sleekier/languages/`, the tests check that. Never translate or override texts of YOURLS itself.
 - Leave the version number, tags and releases to the maintainer. Don't edit `.github/workflows/pullfrog.yml`.
 - Keep the credits to Sleeky and Flynn Tesoriero in the README, license and plugin header.

@@ -69,15 +69,15 @@ function sleekier_post( string $key ): string {
 function sleekier_shorten( array $options, string $action ): array {
     // Not yourls_verify_nonce(): that ends in an error page, and this also happens to a tab left open overnight
     if ( !hash_equals( yourls_create_nonce( $action ), sleekier_post( 'nonce' ) ) ) {
-        return [ 'error' => 'This page was open for too long, or your browser blocks cookies. Please try again.' ];
+        return [ 'error' => sleekier__( 'This page was open for too long, or your browser blocks cookies. Please try again.' ) ];
     }
     if ( !sleekier_captcha_passed( $options ) ) {
-        return [ 'error' => 'The spam check did not succeed. Please try again.' ];
+        return [ 'error' => sleekier__( 'The spam check did not succeed. Please try again.' ) ];
     }
 
     $url = sleekier_post( 'url' );
     if ( $url === '' ) {
-        return [ 'error' => 'Enter a link to shorten.' ];
+        return [ 'error' => sleekier__( 'Enter a link to shorten.' ) ];
     }
     // "example.com" and "example.com:8080" (which looks like a protocol) are meant as web addresses
     $protocol = yourls_get_protocol( $url );
@@ -89,13 +89,13 @@ function sleekier_shorten( array $options, string $action ): array {
     $keyword = $options['custom_keyword'] ? sleekier_post( 'keyword' ) : '';
     $allowed = yourls_sanitize_keyword( $keyword, true );
     if ( $keyword !== $allowed ) {
-        return [ 'error' => 'Your own short link contains characters that are not possible here. '
-            . ( $allowed === '' ? 'Try lowercase letters and numbers.' : "This would work: $allowed" ) ];
+        return [ 'error' => sleekier__( 'Your own short link contains characters that are not possible here.' ) . ' '
+            . ( $allowed === '' ? sleekier__( 'Try lowercase letters and numbers.' ) : sleekier__( 'This would work: %s', $allowed ) ) ];
     }
 
     // Without this, YOURLS ends in an error page when someone shortens links faster than YOURLS_FLOOD_DELAY_SECONDS
     yourls_add_action( 'ip_flood', function () {
-        throw new OverflowException( 'That was fast! Wait ' . yourls_get_flood_delay() . ' seconds between two links and try again.' );
+        throw new OverflowException( sleekier__( 'That was fast! Wait %s seconds between two links and try again.', yourls_get_flood_delay() ) );
     } );
 
     // Two visitors at the same moment can get the same next keyword, YOURLS then gives up: take the one after it
@@ -114,7 +114,7 @@ function sleekier_shorten( array $options, string $action ): array {
         return [ 'shorturl' => $return['shorturl'], 'existed' => ( $return['code'] ?? '' ) === 'error:url' ];
     }
     // The message of a clash is a raw database error
-    return [ 'error' => $clash ? 'It is very busy right now. Please try again.' : ( $return['message'] ?? 'The link could not be shortened.' ) ];
+    return [ 'error' => $clash ? sleekier__( 'It is very busy right now. Please try again.' ) : ( $return['message'] ?? sleekier__( 'The link could not be shortened.' ) ) ];
 }
 
 function sleekier_captcha_passed( array $options ): bool {
@@ -149,7 +149,7 @@ function sleekier_print_home( array $options, string $mode, array $result, bool 
     $show_stats = $options['show_stats'] && ( $logged_in || !sleekier_stats_are_private() );
     ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= sleekier_language() ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -169,17 +169,17 @@ function sleekier_print_home( array $options, string $mode, array $result, bool 
             <a class="logo" href="<?= $e( $home ) ?>"><img src="<?= $e( $logo ) ?>" alt="<?= $e( $options['site_name'] ) ?>"></a>
 
             <?php if ( $shorturl !== '' ): ?>
-            <h1>Your short link</h1>
-            <?php if ( $result['existed'] ): ?><p>This link was shortened before, so here is the short link it already has.</p><?php endif ?>
+            <h1><?= $e( sleekier__( 'Your short link' ) ) ?></h1>
+            <?php if ( $result['existed'] ): ?><p><?= $e( sleekier__( 'This link was shortened before, so here is the short link it already has.' ) ) ?></p><?php endif ?>
             <div class="row">
-                <input type="text" id="shorturl" value="<?= $e( $shorturl ) ?>" aria-label="Your short link" readonly>
-                <button type="button" id="copy" aria-live="polite">Copy</button>
+                <input type="text" id="shorturl" value="<?= $e( $shorturl ) ?>" aria-label="<?= $e( sleekier__( 'Your short link' ) ) ?>" readonly>
+                <button type="button" id="copy" aria-live="polite" data-copied="<?= $e( sleekier__( 'Copied' ) ) ?>" data-failed="<?= $e( sleekier__( 'Press Ctrl+C' ) ) ?>"><?= $e( sleekier__( 'Copy' ) ) ?></button>
             </div>
-            <?php if ( $options['show_qr'] ): ?><div id="qr" role="img" aria-label="QR code of your short link" hidden></div><?php endif ?>
+            <?php if ( $options['show_qr'] ): ?><div id="qr" role="img" aria-label="<?= $e( sleekier__( 'QR code of your short link' ) ) ?>" hidden></div><?php endif ?>
             <p class="actions">
-                <?php if ( $options['show_share'] ): ?><button type="button" id="share" class="link" hidden>Share</button><?php endif ?>
-                <?php if ( $show_stats ): ?><a href="<?= $e( $shorturl ) ?>+">Statistics</a><?php endif ?>
-                <a href="<?= $e( $home ) ?>">Shorten another link</a>
+                <?php if ( $options['show_share'] ): ?><button type="button" id="share" class="link" hidden><?= $e( sleekier__( 'Share' ) ) ?></button><?php endif ?>
+                <?php if ( $show_stats ): ?><a href="<?= $e( $shorturl ) ?>+"><?= $e( sleekier__( 'Statistics' ) ) ?></a><?php endif ?>
+                <a href="<?= $e( $home ) ?>"><?= $e( sleekier__( 'Shorten another link' ) ) ?></a>
             </p>
 
             <?php else: ?>
@@ -192,14 +192,14 @@ function sleekier_print_home( array $options, string $mode, array $result, bool 
             <form id="shorten" method="post" action="<?= $e( $home ) ?>"<?= $captcha === 'recaptcha' ? ' data-recaptcha="' . $e( $options['captcha_site_key'] ) . '"' : '' ?>>
                 <?php yourls_nonce_field( $action ) ?>
                 <div class="row">
-                    <input type="text" inputmode="url" name="url" value="<?= $e( sleekier_post( 'url' ) ) ?>" placeholder="<?= $e( $options['placeholder'] ?: 'Paste a long link' ) ?>" aria-label="Long link" autocapitalize="none" autocomplete="off" spellcheck="false" required autofocus>
-                    <button type="submit"><?= $e( $options['button_text'] ?: 'Shorten' ) ?></button>
+                    <input type="text" inputmode="url" name="url" value="<?= $e( sleekier_post( 'url' ) ) ?>" placeholder="<?= $e( $options['placeholder'] ?: sleekier__( 'Paste a long link' ) ) ?>" aria-label="<?= $e( sleekier__( 'Long link' ) ) ?>" autocapitalize="none" autocomplete="off" spellcheck="false" required autofocus>
+                    <button type="submit"><?= $e( $options['button_text'] ?: sleekier__( 'Shorten' ) ) ?></button>
                 </div>
                 <?php if ( $options['custom_keyword'] ): ?>
                 <details<?= sleekier_post( 'keyword' ) !== '' ? ' open' : '' ?>>
-                    <summary>Choose your own short link</summary>
+                    <summary><?= $e( sleekier__( 'Choose your own short link' ) ) ?></summary>
                     <label class="keyword"><span><?= $e( preg_replace( '~^https?://~', '', $home ) ) ?></span>
-                        <input type="text" name="keyword" value="<?= $e( sleekier_post( 'keyword' ) ) ?>" aria-label="Your own short link" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
+                        <input type="text" name="keyword" value="<?= $e( sleekier_post( 'keyword' ) ) ?>" aria-label="<?= $e( sleekier__( 'Your own short link' ) ) ?>" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
                 </details>
                 <?php endif ?>
                 <?php if ( $captcha === 'recaptcha' ): ?>
